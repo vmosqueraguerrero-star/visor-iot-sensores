@@ -85,8 +85,15 @@
 
     .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nombre { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
-    .valor { font-size: 1.55rem; font-weight: 700; color: var(--ok); margin: 4px 0; }
+    .valor {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ok);
+      margin: 4px 0;
+      transition: transform 0.2s ease, color 0.25s ease;
+    }
     .valor.alerta { color: var(--warn); }
+    .valor.pulso { transform: scale(1.08); }
 
     .barra-global {
       background: var(--card);
@@ -381,11 +388,14 @@
     </div>
   </section>
 
-  <footer id="pie-estado">Maceta_IoT &bull; Sincronizando con Cygnus cada 3 segundos...</footer>
+  <footer id="pie-estado">Maceta_IoT &bull; Sincronización rápida en tiempo real (1.5 s)...</footer>
 
   <script>
     const BASE_LEER = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php";
     const BASE_ESCRIBIR = "https://cygnus.uniajc.edu.co/appis/edispositivo.php";
+
+    const INTERVALO_POLLING_MS = 1500;
+    const TIMEOUT_RED_MS = 3500;
 
     const SENSORES = [
       { id: "243", pass: "mc_temp123", el: "s-243", sufijo: " °C" },
@@ -402,6 +412,16 @@
     ];
 
     const lecturasActuales = {};
+    const estadosPrevios = {};
+    let actualizando = false;
+
+    function animarCambio(el, clave, nuevoTexto) {
+      if (estadosPrevios[clave] !== undefined && estadosPrevios[clave] !== nuevoTexto) {
+        el.classList.add("pulso");
+        setTimeout(() => el.classList.remove("pulso"), 280);
+      }
+      estadosPrevios[clave] = nuevoTexto;
+    }
 
     function formatearEstadoActuador(raw) {
       const v = raw.trim();
@@ -442,30 +462,64 @@
     async function apagadoGeneral() {
       document.getElementById("estado-global").textContent =
         `Ejecutando Apagado General (v=0 en IN1, IN2 e IN3)...`;
-      for (const act of ACTUADORES) {
+      await Promise.all(ACTUADORES.map(act => {
         aplicarModoVisual(act, "MANUAL");
-        await enviarComando(act.id, act.pass, 0, "Apagado General");
-      }
+        return enviarComando(act.id, act.pass, 0, "Apagado General");
+      }));
       document.getElementById("estado-global").textContent =
         `Apagado General ejecutado a las ${new Date().toLocaleTimeString()} (actuadores en MANUAL y v=0).`;
     }
 
     async function leerDispositivo(id, pass) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_RED_MS);
       const url = `${BASE_LEER}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&_t=${Date.now()}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return (await res.text()).trim();
+
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.text()).trim();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function refrescarActuador(act) {
+      try {
+        const val = await leerDispositivo(act.id, act.pass);
+        const el = document.getElementById(act.el);
+        const texto = formatearEstadoActuador(val);
+        el.textContent = texto;
+        el.classList.toggle("alerta", texto.startsWith("ENCENDIDO"));
+        animarCambio(el, `a-${act.id}`, texto);
+        evaluarAutomatico(act);
+      } catch (err) {
+        console.warn(`Actuador ${act.id}:`, err.message);
+      }
     }
 
     async function enviarComando(id, pass, valor, origen = "Manual") {
       const msgEl = document.getElementById(`cmd-${id}`);
+      const act = ACTUADORES.find(a => a.id === id);
+
+      // Reflejo visual inmediato mientras se confirma en el servidor
+      if (act) {
+        const el = document.getElementById(act.el);
+        const textoPrevio = valor === 1 ? "ENCENDIDO (1)" : "APAGADO (0)";
+        el.textContent = textoPrevio;
+        el.classList.toggle("alerta", valor === 1);
+        animarCambio(el, `a-${id}`, textoPrevio);
+      }
+
       msgEl.textContent = `Enviando v=${valor} (${origen})...`;
       const url = `${BASE_ESCRIBIR}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&v=${valor}&_t=${Date.now()}`;
 
       try {
-        await fetch(url, { mode: "no-cors" });
-        msgEl.textContent = `Orden v=${valor} enviada [${origen}] (${new Date().toLocaleTimeString()})`;
-        setTimeout(actualizarTodo, 800);
+        await fetch(url, { mode: "no-cors", cache: "no-store" });
+        msgEl.textContent = `Orden v=${valor} aplicada [${origen}] (${new Date().toLocaleTimeString()})`;
+        if (act) {
+          setTimeout(() => refrescarActuador(act), 350);
+        }
       } catch (err) {
         msgEl.textContent = `Error al enviar: ${err.message}`;
       }
@@ -521,35 +575,39 @@
     }
 
     async function actualizarTodo() {
-      for (const s of SENSORES) {
-        try {
-          const val = await leerDispositivo(s.id, s.pass);
-          lecturasActuales[s.id] = val;
-          document.getElementById(s.el).textContent = `${val}${s.sufijo}`;
-        } catch (err) {
-          console.error(`Sensor ${s.id}:`, err);
-        }
-      }
+      if (actualizando) return;
+      actualizando = true;
 
-      for (const a of ACTUADORES) {
-        try {
-          const val = await leerDispositivo(a.id, a.pass);
-          const el = document.getElementById(a.el);
-          const texto = formatearEstadoActuador(val);
-          el.textContent = texto;
-          el.classList.toggle("alerta", texto.startsWith("ENCENDIDO"));
-          evaluarAutomatico(a);
-        } catch (err) {
-          console.error(`Actuador ${a.id}:`, err);
-        }
-      }
+      try {
+        // Lectura simultánea en paralelo de sensores y actuadores
+        const promesasSensores = SENSORES.map(async (s) => {
+          try {
+            const val = await leerDispositivo(s.id, s.pass);
+            if (val !== "" && !val.toLowerCase().includes("error")) {
+              lecturasActuales[s.id] = val;
+              const el = document.getElementById(s.el);
+              const texto = `${val}${s.sufijo}`;
+              el.textContent = texto;
+              animarCambio(el, `s-${s.id}`, texto);
+            }
+          } catch (err) {
+            console.warn(`Sensor ${s.id}:`, err.message);
+          }
+        });
 
-      document.getElementById("pie-estado").textContent =
-        `Maceta_IoT • Última actualización: ${new Date().toLocaleTimeString()} • Cygnus UNIAJC`;
+        const promesasActuadores = ACTUADORES.map((a) => refrescarActuador(a));
+
+        await Promise.all([...promesasSensores, ...promesasActuadores]);
+
+        document.getElementById("pie-estado").textContent =
+          `Maceta_IoT • Última actualización: ${new Date().toLocaleTimeString()} • Cygnus UNIAJC`;
+      } finally {
+        actualizando = false;
+      }
     }
 
     actualizarTodo();
-    setInterval(actualizarTodo, 3000);
+    setInterval(actualizarTodo, INTERVALO_POLLING_MS);
   </script>
 </body>
 </html>
