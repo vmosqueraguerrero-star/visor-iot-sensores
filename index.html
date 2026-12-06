@@ -8,6 +8,7 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
+      --card-soft: #162032;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
@@ -16,19 +17,70 @@
       --warn: #fb923c;
       --on: #16a34a;
       --off: #dc2626;
+      --auto-bg: #0284c7;
+      --man-bg: #475569;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 24px 16px; }
 
-    header { max-width: 1080px; margin: 0 auto 24px; text-align: center; }
-    header h1 { color: var(--accent); font-size: 1.8rem; margin-bottom: 6px; }
+    header { max-width: 1120px; margin: 0 auto 22px; text-align: center; }
+    header h1 { color: var(--accent); font-size: 1.85rem; margin-bottom: 6px; }
     header p { color: var(--muted); font-size: 0.92rem; }
 
-    .seccion { max-width: 1080px; margin: 0 auto 28px; }
-    .seccion-titulo { font-size: 1.05rem; color: var(--accent); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .seccion { max-width: 1120px; margin: 0 auto 26px; }
+    .seccion-titulo {
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+    .box-info {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+
+    .box-info h3 { color: var(--accent); font-size: 1rem; margin-bottom: 10px; }
+    .box-info p { font-size: 0.9rem; color: #e2e8f0; line-height: 1.5; }
+
+    .lista-equipo { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .lista-equipo li {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lista-equipo strong { font-size: 0.9rem; color: var(--text); }
+    .lista-equipo span { font-size: 0.8rem; color: var(--muted); word-break: break-all; }
+
+    .barra-global {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .barra-global-texto { font-size: 0.88rem; color: #e2e8f0; }
+    .barra-global-texto span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .barra-global-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px; }
+    .grid-actuadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
 
     .card {
       background: var(--card);
@@ -40,28 +92,76 @@
     }
 
     .meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
-    .nombre { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
-    .valor { font-size: 2.1rem; font-weight: 700; color: var(--ok); margin: 8px 0; }
+    .nombre { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+    .valor { font-size: 2.05rem; font-weight: 700; color: var(--ok); margin: 6px 0; }
     .valor.alerta { color: var(--warn); }
 
-    .acciones { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+    .modo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 0.82rem;
+    }
+    .badge-modo {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      background: var(--man-bg);
+      color: #fff;
+    }
+    .badge-modo.auto { background: var(--auto-bg); }
+
+    .regla-box {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: left;
+    }
+    .regla-inputs {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .regla-inputs label { display: flex; align-items: center; gap: 4px; color: #e2e8f0; }
+    .regla-inputs input {
+      width: 64px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    .acciones { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
     button {
       border: none;
       border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.85rem;
+      padding: 8px 12px;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
     }
     .btn-on { background: var(--on); }
     .btn-off { background: var(--off); }
+    .btn-modo { background: var(--auto-bg); }
+    .btn-manual { background: var(--man-bg); }
     button:hover { opacity: 0.9; }
 
-    .estado-cmd { margin-top: 10px; font-size: 0.8rem; color: var(--muted); min-height: 18px; }
+    .estado-cmd { margin-top: 10px; font-size: 0.78rem; color: var(--muted); min-height: 18px; }
 
     footer {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 12px auto 0;
       text-align: center;
       font-size: 0.82rem;
@@ -75,6 +175,43 @@
     <h1>Maceta_IoT &bull; Monitor y Control de Invernadero</h1>
     <p>Plataforma Cygnus UNIAJC &bull; Nodo 1 (Ambiente) y Nodo 2 (Sustrato)</p>
   </header>
+
+  <section class="seccion">
+    <div class="info-grid">
+      <div class="box-info">
+        <h3>Descripción del Proyecto</h3>
+        <p>
+          <strong>Maceta_IoT</strong> es un sistema de monitoreo y control ambiental para invernadero/maceta
+          basado en dos nodos con microcontroladores ESP32 conectados a la plataforma Cygnus. Supervisa
+          temperatura, humedad relativa, calidad del aire, iluminancia y humedad del suelo, y permite
+          controlar la lámpara de cultivo, el ventilador extractor y la bomba de riego en modo manual,
+          automático por sensores o apagado general.
+        </p>
+      </div>
+
+      <div class="box-info">
+        <h3>Equipo de Trabajo</h3>
+        <ul class="lista-equipo">
+          <li>
+            <strong>Víctor A. Mosquera Guerrero</strong>
+            <span>vamosquera@estudiante.uniajc.edu.co</span>
+          </li>
+          <li>
+            <strong>Jhon Blandón Renteria</strong>
+            <span>cojedinsonblandon@estudiante.uniajc.edu.co</span>
+          </li>
+          <li>
+            <strong>Emanuel Aragón Villegas</strong>
+            <span>earagonv@estudiante.uniajc.edu.co</span>
+          </li>
+          <li>
+            <strong>Emerson Lasso Roldan</strong>
+            <span>elassor@estudiante.uniajc.edu.co</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <section class="seccion">
     <h2 class="seccion-titulo">Sensores en Tiempo Real</h2>
@@ -112,15 +249,41 @@
   </section>
 
   <section class="seccion">
-    <h2 class="seccion-titulo">Control de Actuadores (Relés LOW Activo)</h2>
-    <div class="grid">
+    <h2 class="seccion-titulo">Control de Actuadores (Manual, Automático y Apagado General &bull; Relés LOW Activo)</h2>
+
+    <div class="barra-global">
+      <div class="barra-global-texto">
+        <strong>Acciones Globales del Sistema</strong>
+        <span id="estado-global">Apagado General envía v=0 a IN1, IN2 e IN3 y los deja en modo MANUAL.</span>
+      </div>
+      <div class="barra-global-botones">
+        <button class="btn-off" onclick="apagadoGeneral()">APAGADO GENERAL (0)</button>
+        <button class="btn-modo" onclick="establecerModoTodos('AUTO')">TODOS AUTOMÁTICO</button>
+        <button class="btn-manual" onclick="establecerModoTodos('MANUAL')">TODOS MANUAL</button>
+      </div>
+    </div>
+
+    <div class="grid-actuadores">
+
       <div class="card">
         <div class="meta">Canal IN1 &bull; MC_lampara_cultivo1 (ID 259)</div>
         <div class="nombre">Lámpara Cultivo 9W</div>
         <div id="a-259" class="valor">--</div>
+        <div class="modo-bar">
+          <span>Modo:</span>
+          <span id="badge-259" class="badge-modo">MANUAL</span>
+          <button class="btn-modo" onclick="alternarModo('259')">Cambiar Modo</button>
+        </div>
+        <div class="regla-box">
+          <div>Auto por Luz (lux): Encender si &lt; ON, Apagar si &gt; OFF</div>
+          <div class="regla-inputs">
+            <label>ON &lt; <input id="luz-on" type="number" value="100" step="10" /></label>
+            <label>OFF &gt; <input id="luz-off" type="number" value="300" step="10" /></label>
+          </div>
+        </div>
         <div class="acciones">
-          <button class="btn-on" onclick="enviarComando('259', 'mc_lamp123', 1, 'a-259')">ENCENDER (1)</button>
-          <button class="btn-off" onclick="enviarComando('259', 'mc_lamp123', 0, 'a-259')">APAGAR (0)</button>
+          <button class="btn-on" onclick="enviarComando('259', 'mc_lamp123', 1, 'Manual')">ENCENDER (1)</button>
+          <button class="btn-off" onclick="enviarComando('259', 'mc_lamp123', 0, 'Manual')">APAGAR (0)</button>
         </div>
         <div id="cmd-259" class="estado-cmd">Listo</div>
       </div>
@@ -129,9 +292,21 @@
         <div class="meta">Canal IN2 &bull; MC_ventilador (ID 257)</div>
         <div class="nombre">Ventilador Extractor 24V</div>
         <div id="a-257" class="valor">--</div>
+        <div class="modo-bar">
+          <span>Modo:</span>
+          <span id="badge-257" class="badge-modo">MANUAL</span>
+          <button class="btn-modo" onclick="alternarModo('257')">Cambiar Modo</button>
+        </div>
+        <div class="regla-box">
+          <div>Auto por Temp (°C): Encender si &gt; ON, Apagar si &lt; OFF</div>
+          <div class="regla-inputs">
+            <label>ON &gt; <input id="temp-on" type="number" value="29" step="0.5" /></label>
+            <label>OFF &lt; <input id="temp-off" type="number" value="26" step="0.5" /></label>
+          </div>
+        </div>
         <div class="acciones">
-          <button class="btn-on" onclick="enviarComando('257', 'mc_vent123', 1, 'a-257')">ENCENDER (1)</button>
-          <button class="btn-off" onclick="enviarComando('257', 'mc_vent123', 0, 'a-257')">APAGAR (0)</button>
+          <button class="btn-on" onclick="enviarComando('257', 'mc_vent123', 1, 'Manual')">ENCENDER (1)</button>
+          <button class="btn-off" onclick="enviarComando('257', 'mc_vent123', 0, 'Manual')">APAGAR (0)</button>
         </div>
         <div id="cmd-257" class="estado-cmd">Listo</div>
       </div>
@@ -140,12 +315,25 @@
         <div class="meta">Canal IN3 &bull; MC_bomba_riego (ID 258)</div>
         <div class="nombre">Bomba de Riego 3.7V</div>
         <div id="a-258" class="valor">--</div>
+        <div class="modo-bar">
+          <span>Modo:</span>
+          <span id="badge-258" class="badge-modo">MANUAL</span>
+          <button class="btn-modo" onclick="alternarModo('258')">Cambiar Modo</button>
+        </div>
+        <div class="regla-box">
+          <div>Auto por Suelo (%): Encender si &lt; ON, Apagar si &gt; OFF</div>
+          <div class="regla-inputs">
+            <label>ON &lt; <input id="suelo-on" type="number" value="35" step="1" /></label>
+            <label>OFF &gt; <input id="suelo-off" type="number" value="60" step="1" /></label>
+          </div>
+        </div>
         <div class="acciones">
-          <button class="btn-on" onclick="enviarComando('258', 'mc_riego123', 1, 'a-258')">ENCENDER (1)</button>
-          <button class="btn-off" onclick="enviarComando('258', 'mc_riego123', 0, 'a-258')">APAGAR (0)</button>
+          <button class="btn-on" onclick="enviarComando('258', 'mc_riego123', 1, 'Manual')">ENCENDER (1)</button>
+          <button class="btn-off" onclick="enviarComando('258', 'mc_riego123', 0, 'Manual')">APAGAR (0)</button>
         </div>
         <div id="cmd-258" class="estado-cmd">Listo</div>
       </div>
+
     </div>
   </section>
 
@@ -164,16 +352,58 @@
     ];
 
     const ACTUADORES = [
-      { id: "259", pass: "mc_lamp123",  el: "a-259" },
-      { id: "257", pass: "mc_vent123",  el: "a-257" },
-      { id: "258", pass: "mc_riego123", el: "a-258" }
+      { id: "259", pass: "mc_lamp123",  el: "a-259", modo: "MANUAL", ultimoAuto: null },
+      { id: "257", pass: "mc_vent123",  el: "a-257", modo: "MANUAL", ultimoAuto: null },
+      { id: "258", pass: "mc_riego123", el: "a-258", modo: "MANUAL", ultimoAuto: null }
     ];
+
+    const lecturasActuales = {};
 
     function formatearEstadoActuador(raw) {
       const v = raw.trim();
       if (v === "1" || v.toUpperCase() === "ON" || v.toLowerCase() === "e") return "ENCENDIDO (1)";
       if (v === "0" || v === "0." || v.toUpperCase() === "OFF") return "APAGADO (0)";
       return v || "SIN VALOR";
+    }
+
+    function aplicarModoVisual(act, nuevoModo) {
+      act.modo = nuevoModo;
+      act.ultimoAuto = null;
+      const badge = document.getElementById(`badge-${act.id}`);
+      badge.textContent = act.modo === "AUTO" ? "AUTOMÁTICO" : "MANUAL";
+      badge.classList.toggle("auto", act.modo === "AUTO");
+    }
+
+    function alternarModo(idActuador) {
+      const act = ACTUADORES.find(a => a.id === idActuador);
+      if (!act) return;
+      const siguiente = act.modo === "MANUAL" ? "AUTO" : "MANUAL";
+      aplicarModoVisual(act, siguiente);
+      document.getElementById(`cmd-${idActuador}`).textContent =
+        `Modo cambiado a ${siguiente === "AUTO" ? "AUTOMÁTICO" : "MANUAL"}`;
+      if (siguiente === "AUTO") evaluarAutomatico(act);
+    }
+
+    function establecerModoTodos(nuevoModo) {
+      for (const act of ACTUADORES) {
+        aplicarModoVisual(act, nuevoModo);
+        document.getElementById(`cmd-${act.id}`).textContent =
+          `Modo global: ${nuevoModo === "AUTO" ? "AUTOMÁTICO" : "MANUAL"}`;
+        if (nuevoModo === "AUTO") evaluarAutomatico(act);
+      }
+      document.getElementById("estado-global").textContent =
+        `Todos los actuadores quedaron en modo ${nuevoModo === "AUTO" ? "AUTOMÁTICO" : "MANUAL"} (${new Date().toLocaleTimeString()}).`;
+    }
+
+    async function apagadoGeneral() {
+      document.getElementById("estado-global").textContent =
+        `Ejecutando Apagado General (v=0 en IN1, IN2 e IN3)...`;
+      for (const act of ACTUADORES) {
+        aplicarModoVisual(act, "MANUAL");
+        await enviarComando(act.id, act.pass, 0, "Apagado General");
+      }
+      document.getElementById("estado-global").textContent =
+        `Apagado General ejecutado a las ${new Date().toLocaleTimeString()} (actuadores en MANUAL y v=0).`;
     }
 
     async function leerDispositivo(id, pass) {
@@ -183,10 +413,74 @@
       return (await res.text()).trim();
     }
 
+    async function enviarComando(id, pass, valor, origen = "Manual") {
+      const msgEl = document.getElementById(`cmd-${id}`);
+      msgEl.textContent = `Enviando v=${valor} (${origen})...`;
+      const url = `${BASE_ESCRIBIR}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&v=${valor}&_t=${Date.now()}`;
+
+      try {
+        await fetch(url, { mode: "no-cors" });
+        msgEl.textContent = `Orden v=${valor} enviada [${origen}] (${new Date().toLocaleTimeString()})`;
+        setTimeout(actualizarTodo, 800);
+      } catch (err) {
+        msgEl.textContent = `Error al enviar: ${err.message}`;
+      }
+    }
+
+    function evaluarAutomatico(act) {
+      if (act.modo !== "AUTO") return;
+
+      if (act.id === "259") {
+        const luz = parseFloat(lecturasActuales["256"]);
+        const onVal = parseFloat(document.getElementById("luz-on").value);
+        const offVal = parseFloat(document.getElementById("luz-off").value);
+        if (isNaN(luz) || isNaN(onVal) || isNaN(offVal)) return;
+
+        if (luz < onVal && act.ultimoAuto !== 1) {
+          act.ultimoAuto = 1;
+          enviarComando(act.id, act.pass, 1, "Auto Luz");
+        } else if (luz > offVal && act.ultimoAuto !== 0) {
+          act.ultimoAuto = 0;
+          enviarComando(act.id, act.pass, 0, "Auto Luz");
+        }
+      }
+
+      if (act.id === "257") {
+        const temp = parseFloat(lecturasActuales["243"]);
+        const onVal = parseFloat(document.getElementById("temp-on").value);
+        const offVal = parseFloat(document.getElementById("temp-off").value);
+        if (isNaN(temp) || isNaN(onVal) || isNaN(offVal)) return;
+
+        if (temp > onVal && act.ultimoAuto !== 1) {
+          act.ultimoAuto = 1;
+          enviarComando(act.id, act.pass, 1, "Auto Temp");
+        } else if (temp < offVal && act.ultimoAuto !== 0) {
+          act.ultimoAuto = 0;
+          enviarComando(act.id, act.pass, 0, "Auto Temp");
+        }
+      }
+
+      if (act.id === "258") {
+        const suelo = parseFloat(lecturasActuales["216"]);
+        const onVal = parseFloat(document.getElementById("suelo-on").value);
+        const offVal = parseFloat(document.getElementById("suelo-off").value);
+        if (isNaN(suelo) || isNaN(onVal) || isNaN(offVal)) return;
+
+        if (suelo < onVal && act.ultimoAuto !== 1) {
+          act.ultimoAuto = 1;
+          enviarComando(act.id, act.pass, 1, "Auto Suelo");
+        } else if (suelo > offVal && act.ultimoAuto !== 0) {
+          act.ultimoAuto = 0;
+          enviarComando(act.id, act.pass, 0, "Auto Suelo");
+        }
+      }
+    }
+
     async function actualizarTodo() {
       for (const s of SENSORES) {
         try {
           const val = await leerDispositivo(s.id, s.pass);
+          lecturasActuales[s.id] = val;
           document.getElementById(s.el).textContent = `${val}${s.sufijo}`;
         } catch (err) {
           console.error(`Sensor ${s.id}:`, err);
@@ -200,6 +494,7 @@
           const texto = formatearEstadoActuador(val);
           el.textContent = texto;
           el.classList.toggle("alerta", texto.startsWith("ENCENDIDO"));
+          evaluarAutomatico(a);
         } catch (err) {
           console.error(`Actuador ${a.id}:`, err);
         }
@@ -207,20 +502,6 @@
 
       document.getElementById("pie-estado").textContent =
         `Maceta_IoT • Última actualización: ${new Date().toLocaleTimeString()} • Cygnus UNIAJC`;
-    }
-
-    async function enviarComando(id, pass, valor, idTextoEstado) {
-      const msgEl = document.getElementById(`cmd-${id}`);
-      msgEl.textContent = `Enviando v=${valor}...`;
-      const url = `${BASE_ESCRIBIR}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&v=${valor}&_t=${Date.now()}`;
-
-      try {
-        await fetch(url, { mode: "no-cors" });
-        msgEl.textContent = `Orden v=${valor} enviada (${new Date().toLocaleTimeString()})`;
-        setTimeout(actualizarTodo, 800);
-      } catch (err) {
-        msgEl.textContent = `Error al enviar: ${err.message}`;
-      }
     }
 
     actualizarTodo();
