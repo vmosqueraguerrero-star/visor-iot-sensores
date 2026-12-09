@@ -72,9 +72,56 @@
       padding: 12px 14px;
       text-align: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card.sensor-alerta {
+      border-color: var(--warn);
+      box-shadow: 0 0 14px rgba(251, 146, 60, 0.22);
     }
     .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nombre { font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
+
+    /* Indicador visual y de estado en sensores */
+    .icono-sensor {
+      width: 44px;
+      height: 44px;
+      margin: 6px auto 4px;
+      border-radius: 50%;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card.sensor-alerta .icono-sensor {
+      border-color: var(--warn);
+      box-shadow: 0 0 12px rgba(251, 146, 60, 0.35);
+      transform: scale(1.05);
+    }
+    .estado-sensor {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+    .estado-sensor.alerta {
+      background: rgba(251, 146, 60, 0.16);
+      color: var(--warn);
+      border-color: rgba(251, 146, 60, 0.4);
+    }
+    .estado-sensor.neutro {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
     .valor { font-size: 1.55rem; font-weight: 700; color: var(--ok); margin: 4px 0; transition: transform 0.2s ease; }
     .valor.alerta { color: var(--warn); }
     .valor.pulso { transform: scale(1.08); }
@@ -94,7 +141,6 @@
       transition: all 0.25s ease;
     }
 
-    /* 1. Lámpara: halo de lux cuando está encendida */
     .indicador-lampara.encendido {
       background: rgba(250, 204, 21, 0.22);
       border-color: #facc15;
@@ -102,7 +148,6 @@
       transform: scale(1.06);
     }
 
-    /* 2. Ventilador: giro continuo de aspas cuando está encendido */
     .indicador-ventilador.encendido {
       background: rgba(56, 189, 248, 0.16);
       border-color: var(--accent);
@@ -113,7 +158,6 @@
       animation: girar-ventilador 0.7s linear infinite;
     }
 
-    /* 3. Bomba: giro distinto (más pausado / pulso hidráulico) cuando está encendida */
     .indicador-bomba.encendido {
       background: rgba(74, 222, 128, 0.16);
       border-color: var(--ok);
@@ -251,11 +295,41 @@
   <section class="seccion">
     <h2 class="seccion-titulo">Sensores en Tiempo Real (Consulta HTTP)</h2>
     <div class="grid">
-      <div class="card"><div class="meta">Nodo 1 &bull; ID 243</div><div class="nombre">Temperatura</div><div id="s-243" class="valor">-- °C</div></div>
-      <div class="card"><div class="meta">Nodo 1 &bull; ID 244</div><div class="nombre">Humedad Relativa</div><div id="s-244" class="valor">-- %</div></div>
-      <div class="card"><div class="meta">Nodo 1 &bull; ID 255</div><div class="nombre">Calidad del Aire</div><div id="s-255" class="valor">-- ppm</div></div>
-      <div class="card"><div class="meta">Nodo 1 &bull; ID 256</div><div class="nombre">Iluminancia</div><div id="s-256" class="valor">-- lux</div></div>
-      <div class="card"><div class="meta">Nodo 2 &bull; ID 216</div><div class="nombre">Humedad Suelo</div><div id="s-216" class="valor">-- %</div></div>
+      <div id="card-s-243" class="card">
+        <div class="meta">Nodo 1 &bull; ID 243</div>
+        <div class="nombre">Temperatura</div>
+        <div id="ico-243" class="icono-sensor">🌡️</div>
+        <div id="s-243" class="valor">-- °C</div>
+        <span id="est-243" class="estado-sensor neutro">Sin lectura</span>
+      </div>
+      <div id="card-s-244" class="card">
+        <div class="meta">Nodo 1 &bull; ID 244</div>
+        <div class="nombre">Humedad Relativa</div>
+        <div id="ico-244" class="icono-sensor">💧</div>
+        <div id="s-244" class="valor">-- %</div>
+        <span id="est-244" class="estado-sensor neutro">Sin lectura</span>
+      </div>
+      <div id="card-s-255" class="card">
+        <div class="meta">Nodo 1 &bull; ID 255</div>
+        <div class="nombre">Calidad del Aire</div>
+        <div id="ico-255" class="icono-sensor">🌬️</div>
+        <div id="s-255" class="valor">-- ppm</div>
+        <span id="est-255" class="estado-sensor neutro">Sin lectura</span>
+      </div>
+      <div id="card-s-256" class="card">
+        <div class="meta">Nodo 1 &bull; ID 256</div>
+        <div class="nombre">Iluminancia</div>
+        <div id="ico-256" class="icono-sensor">☀️</div>
+        <div id="s-256" class="valor">-- lux</div>
+        <span id="est-256" class="estado-sensor neutro">Sin lectura</span>
+      </div>
+      <div id="card-s-216" class="card">
+        <div class="meta">Nodo 2 &bull; ID 216</div>
+        <div class="nombre">Humedad Suelo</div>
+        <div id="ico-216" class="icono-sensor">🌱</div>
+        <div id="s-216" class="valor">-- %</div>
+        <span id="est-216" class="estado-sensor neutro">Sin lectura</span>
+      </div>
     </div>
   </section>
 
@@ -584,11 +658,11 @@
     const TIMEOUT_RED_MS = 3500;
 
     const SENSORES = [
-      { id: "243", pass: "mc_temp123", el: "s-243", sufijo: " °C" },
-      { id: "244", pass: "mc_humr123", el: "s-244", sufijo: " %" },
-      { id: "255", pass: "mc_aire123", el: "s-255", sufijo: " ppm" },
-      { id: "256", pass: "mc_luz123",  el: "s-256", sufijo: " lux" },
-      { id: "216", pass: "humedad123", el: "s-216", sufijo: " %" }
+      { id: "243", pass: "mc_temp123", el: "s-243", card: "card-s-243", est: "est-243", sufijo: " °C" },
+      { id: "244", pass: "mc_humr123", el: "s-244", card: "card-s-244", est: "est-244", sufijo: " %" },
+      { id: "255", pass: "mc_aire123", el: "s-255", card: "card-s-255", est: "est-255", sufijo: " ppm" },
+      { id: "256", pass: "mc_luz123",  el: "s-256", card: "card-s-256", est: "est-256", sufijo: " lux" },
+      { id: "216", pass: "humedad123", el: "s-216", card: "card-s-216", est: "est-216", sufijo: " %" }
     ];
 
     const ACTUADORES = [
@@ -607,6 +681,49 @@
         setTimeout(() => el.classList.remove("pulso"), 280);
       }
       estadosPrevios[clave] = nuevoTexto;
+    }
+
+    function evaluarIndicadorSensor(sensor, rawVal) {
+      const num = parseFloat(rawVal);
+      const cardEl = document.getElementById(sensor.card);
+      const valEl = document.getElementById(sensor.el);
+      const estEl = document.getElementById(sensor.est);
+
+      if (isNaN(num)) {
+        cardEl.classList.remove("sensor-alerta");
+        valEl.classList.remove("alerta");
+        estEl.className = "estado-sensor neutro";
+        estEl.textContent = "Sin dato";
+        return;
+      }
+
+      let alerta = false;
+      let etiqueta = "Óptimo";
+
+      if (sensor.id === "243") {
+        if (num > 30) { alerta = true; etiqueta = "Temperatura alta"; }
+        else if (num < 15) { alerta = true; etiqueta = "Temperatura baja"; }
+        else { etiqueta = "Confort térmico"; }
+      } else if (sensor.id === "244") {
+        if (num > 80) { alerta = true; etiqueta = "Humedad alta"; }
+        else if (num < 45) { alerta = true; etiqueta = "Ambiente seco"; }
+        else { etiqueta = "Humedad ideal"; }
+      } else if (sensor.id === "255") {
+        if (num > 1000) { alerta = true; etiqueta = "Aire cargado"; }
+        else { etiqueta = "Aire estable"; }
+      } else if (sensor.id === "256") {
+        if (num < 200) { alerta = true; etiqueta = "Poca luz"; }
+        else { etiqueta = "Buena iluminación"; }
+      } else if (sensor.id === "216") {
+        if (num < 35) { alerta = true; etiqueta = "Sustrato seco"; }
+        else if (num > 75) { alerta = true; etiqueta = "Sustrato húmedo"; }
+        else { etiqueta = "Sustrato óptimo"; }
+      }
+
+      cardEl.classList.toggle("sensor-alerta", alerta);
+      valEl.classList.toggle("alerta", alerta);
+      estEl.className = alerta ? "estado-sensor alerta" : "estado-sensor";
+      estEl.textContent = etiqueta;
     }
 
     function esEncendido(raw) {
@@ -770,6 +887,7 @@
                 const el = document.getElementById(s.el);
                 const texto = `${val}${s.sufijo}`;
                 el.textContent = texto;
+                evaluarIndicadorSensor(s, val);
                 animarCambio(el, `s-${s.id}`, texto);
               }
             } catch (e) {}
@@ -790,6 +908,6 @@
   </script>
 </body>
 </html>
-```[cite: 6, 7, 8, 9, 10, 11]
+```[cite: 6, 7, 8, 9, 10, 11, 12]
 
-Súbelo con calma a tu repositorio y dale con toda a esa presentación, Víctor. ¡Mucho éxito!
+Con esto ya queda tanto la lógica de control y telemetría como la presentación visual listas para quien use el tablero[cite: 6, 7]. ¡Mucho éxito con el proyecto!
