@@ -3,52 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maceta_IoT | Monitoreo y Control de Invernadero</title>
+  <title>Maceta_IoT / SENS-IoT | Monitoreo y Control de Invernadero</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --card-soft: #162032;
-      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
-      --accent: #38bdf8; --ok: #4ade80; --warn: #fb923c;
-      --on: #16a34a; --off: #dc2626; --auto-bg: #0284c7; --man-bg: #475569;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-soft: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #4ade80;
+      --warn: #fb923c;
+      --on: #16a34a;
+      --off: #dc2626;
+      --auto-bg: #0284c7;
+      --man-bg: #475569;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px 18px 24px; }
+    body { background: var(--bg); color: var(--text); padding: 14px 18px 28px; line-height: 1.5; }
 
     .banner-titulo {
-      max-width: 1280px; margin: 0 auto 14px;
+      max-width: 1280px;
+      margin: 0 auto 14px;
       background: linear-gradient(135deg, #16243b, #1e293b);
-      border: 1px solid var(--border); border-left: 5px solid var(--accent);
-      border-radius: 12px; padding: 12px 18px; text-align: center;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      text-align: center;
     }
     .etiqueta-contexto {
-      display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 9px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 700; margin-bottom: 4px; text-transform: uppercase;
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
     }
-    .banner-titulo h1 { font-size: 1.45rem; margin-bottom: 2px; }
+    .banner-titulo h1 { font-size: 1.45rem; margin-bottom: 4px; }
     .banner-titulo h1 span { color: var(--accent); }
-    .banner-titulo p { color: var(--muted); font-size: 0.82rem; }
+    .banner-titulo p { color: var(--muted); font-size: 0.84rem; }
 
-    .seccion { max-width: 1280px; margin: 0 auto 16px; }
-    .seccion-titulo { font-size: 0.96rem; color: var(--accent); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .seccion { max-width: 1280px; margin: 0 auto 18px; }
+    .seccion-titulo {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
 
     .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
     .grid-actuadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-nodos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+    .grid-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
-      padding: 12px 14px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
     .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nombre { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .nombre { font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
     .valor { font-size: 1.55rem; font-weight: 700; color: var(--ok); margin: 4px 0; transition: transform 0.2s ease; }
     .valor.alerta { color: var(--warn); }
     .valor.pulso { transform: scale(1.08); }
 
     .barra-global {
-      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 16px; margin-bottom: 12px; display: flex; align-items: center;
-      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .barra-global-texto { font-size: 0.84rem; }
     .barra-global-texto span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
@@ -72,27 +112,78 @@
     .btn-manual { background: var(--man-bg); }
     .estado-cmd { margin-top: 6px; font-size: 0.74rem; color: var(--muted); min-height: 15px; }
 
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .box-info { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-    .box-info h3 { color: var(--accent); font-size: 0.98rem; margin-bottom: 8px; }
-    .box-info p { font-size: 0.88rem; color: #e2e8f0; line-height: 1.5; }
-    .lista-equipo { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    .lista-equipo li { background: var(--card-soft); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
-    .lista-equipo strong { font-size: 0.85rem; }
-    .lista-equipo span { font-size: 0.75rem; color: var(--muted); word-break: break-all; }
+    .box-info {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .box-info h3 { color: var(--accent); font-size: 1rem; margin-bottom: 8px; }
+    .box-info h4 { color: var(--accent); font-size: 0.9rem; margin: 14px 0 6px; }
+    .box-info p { font-size: 0.86rem; color: #e2e8f0; }
+
+    .subcard {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      text-align: left;
+    }
+    .subcard h5 { font-size: 0.86rem; color: var(--text); margin-bottom: 5px; }
+    .subcard p, .subcard li { font-size: 0.8rem; color: var(--muted); }
+    .subcard ul { padding-left: 16px; margin-top: 4px; }
+
+    .alerta-resiliencia {
+      margin-top: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .lista-equipo {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .lista-equipo li {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lista-equipo strong { font-size: 0.84rem; }
+    .lista-equipo span { font-size: 0.74rem; color: var(--muted); word-break: break-all; }
+
+    .tabla-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); background: var(--card-soft); }
+    tfoot td { font-weight: 700; color: var(--ok); background: var(--card-soft); }
 
     footer { max-width: 1280px; margin: 10px auto 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
-    @media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-actuadores { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-actuadores, .grid-nodos, .grid-tres { grid-template-columns: 1fr; }
+    }
     @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
   <header class="banner-titulo">
-    <div class="etiqueta-contexto">Canal HTTP REST &bull; Servidor Cygnus UNIAJC</div>
-    <h1><span>Maceta_IoT</span> &bull; Monitoreo y Control de Invernadero</h1>
-    <p>Curso Aplicaciones IoT (Grupo 701) &bull; Nodo 1 (Ambiente) y Nodo 2 (Sustrato)</p>
+    <div class="etiqueta-contexto">Institución Universitaria Antonio José Camacho &bull; Facultad de Ingenierías</div>
+    <h1><span>Maceta_IoT / SENS-IoT</span> &bull; Monitoreo y Control de Invernadero</h1>
+    <p>Curso: Aplicaciones IoT (Grupo 701) &bull; Proyecto 1 &bull; Docente: MSc. Alexis Alberto Ramírez &bull; Periodo: 2 - 2026</p>
   </header>
 
   <section class="seccion">
@@ -122,7 +213,6 @@
     </div>
 
     <div class="grid-actuadores">
-      <!-- Lámpara ID 259 -->
       <div class="card">
         <div class="meta">IN1 &bull; MC_lampara_cultivo1 (ID 259)</div>
         <div class="nombre">Lámpara Cultivo 9W</div>
@@ -143,10 +233,9 @@
           <button class="btn-on" onclick="enviarComando('259', 'mc_lamp123', 1, 'Manual')">ENCENDER (1)</button>
           <button class="btn-off" onclick="enviarComando('259', 'mc_lamp123', 0, 'Manual')">APAGAR (0)</button>
         </div>
-        <div id="cmd-259" class="estado-cmd">Listo</div>
+        <div id="cmd-259" class="estado-cmd">Listo &bull; Esperando orden manual</div>
       </div>
 
-      <!-- Ventilador ID 257 -->
       <div class="card">
         <div class="meta">IN2 &bull; MC_ventilador (ID 257)</div>
         <div class="nombre">Ventilador Extractor 24V</div>
@@ -167,10 +256,9 @@
           <button class="btn-on" onclick="enviarComando('257', 'mc_vent123', 1, 'Manual')">ENCENDER (1)</button>
           <button class="btn-off" onclick="enviarComando('257', 'mc_vent123', 0, 'Manual')">APAGAR (0)</button>
         </div>
-        <div id="cmd-257" class="estado-cmd">Listo</div>
+        <div id="cmd-257" class="estado-cmd">Listo &bull; Esperando orden manual</div>
       </div>
 
-      <!-- Bomba ID 258 -->
       <div class="card">
         <div class="meta">IN3 &bull; MC_bomba_riego (ID 258)</div>
         <div class="nombre">Bomba de Riego 3.7V</div>
@@ -191,33 +279,229 @@
           <button class="btn-on" onclick="enviarComando('258', 'mc_riego123', 1, 'Manual')">ENCENDER (1)</button>
           <button class="btn-off" onclick="enviarComando('258', 'mc_riego123', 0, 'Manual')">APAGAR (0)</button>
         </div>
-        <div id="cmd-258" class="estado-cmd">Listo</div>
+        <div id="cmd-258" class="estado-cmd">Listo &bull; Esperando orden manual</div>
       </div>
     </div>
   </section>
 
   <section class="seccion">
-    <h2 class="seccion-titulo">Información del Proyecto y Equipo de Trabajo</h2>
-    <div class="info-grid">
-      <div class="box-info">
-        <h3>Descripción del Sistema (SENS-IoT / Maceta_IoT)</h3>
-        <p>
-          Sistema ciberfísico de monitoreo y control bioclimático para invernadero/maceta implementado con dos nodos ESP32. Integra supervisión y control web mediante API HTTP REST en Cygnus UNIAJC y telemetría/actuación en tiempo real por protocolo MQTT (broker Mosquitto institucional).
-        </p>
-      </div>
-      <div class="box-info">
-        <h3>Equipo de Trabajo &bull; Grupo 701</h3>
-        <ul class="lista-equipo">
-          <li><strong>Emanuel Aragón Villegas</strong><span>earagonv@estudiante.uniajc.edu.co</span></li>
-          <li><strong>Jhon Blandón Renteria</strong><span>cojedinsonblandon@estudiante.uniajc.edu.co</span></li>
-          <li><strong>Emerson Lasso Roldan</strong><span>elassor@estudiante.uniajc.edu.co</span></li>
-          <li><strong>Víctor A. Mosquera Guerrero</strong><span>vamosquera@estudiante.uniajc.edu.co</span></li>
-        </ul>
+    <h2 class="seccion-titulo">Guía de Simulación Climática por Zonas Agrícolas de Colombia</h2>
+    <div class="box-info">
+      <p style="color: var(--muted);">
+        Parámetros de referencia de zonas agrícolas colombianas para simular condiciones y configurar los umbrales <strong>ON / OFF</strong> en modo <strong>AUTOMÁTICO</strong> según el entorno deseado.
+      </p>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Zona / Región (Colombia)</th>
+              <th>Cultivo de Referencia</th>
+              <th>Temp. Ideal</th>
+              <th>Hum. Rel.</th>
+              <th>Luz Sugerida</th>
+              <th>Suelo Ideal</th>
+              <th>Sugerencia de Ajuste (AUTO)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Valle del Cauca</strong></td>
+              <td>Aromáticas / Medicinales</td>
+              <td>24–30 °C</td>
+              <td>60–75 %</td>
+              <td>300–800 lux</td>
+              <td>40–65 %</td>
+              <td>Temp ON &gt; 29 °C / OFF &lt; 26 °C; Suelo ON &lt; 35 % / OFF &gt; 60 %</td>
+            </tr>
+            <tr>
+              <td><strong>Cundiboyacá</strong></td>
+              <td>Flores / Hortalizas frío</td>
+              <td>14–22 °C</td>
+              <td>65–80 %</td>
+              <td>250–600 lux</td>
+              <td>45–65 %</td>
+              <td>Temp ON &gt; 22 °C / OFF &lt; 19 °C; Luz ON &lt; 250 / OFF &gt; 450 lux</td>
+            </tr>
+            <tr>
+              <td><strong>Eje Cafetero</strong></td>
+              <td>Café / Semisombra</td>
+              <td>18–25 °C</td>
+              <td>70–85 %</td>
+              <td>200–500 lux</td>
+              <td>45–70 %</td>
+              <td>Suelo ON &lt; 45 % / OFF &gt; 70 %; Luz ON &lt; 200 / OFF &gt; 400 lux</td>
+            </tr>
+            <tr>
+              <td><strong>Antioquia</strong></td>
+              <td>Invernadero / Trópico</td>
+              <td>18–29 °C</td>
+              <td>70–85 %</td>
+              <td>300–700 lux</td>
+              <td>45–70 %</td>
+              <td>Temp ON &gt; 28 °C / OFF &lt; 25 °C; Suelo ON &lt; 45 % / OFF &gt; 65 %</td>
+            </tr>
+            <tr>
+              <td><strong>Costa Caribe</strong></td>
+              <td>Cálido / Alta radiación</td>
+              <td>27–34 °C</td>
+              <td>65–80 %</td>
+              <td>500–1000+ lux</td>
+              <td>35–60 %</td>
+              <td>Temp ON &gt; 29 °C / OFF &lt; 26 °C; Suelo ON &lt; 40 % / OFF &gt; 60 %</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <footer id="pie-estado">Maceta_IoT &bull; Conectando con servidor Cygnus...</footer>
+  <section class="seccion">
+    <h2 class="seccion-titulo">1. Datos Académicos y Equipo de Trabajo</h2>
+    <div class="box-info">
+      <p><strong>Programa Académico:</strong> Tecnología en Electrónica Industrial / Ingeniería Electrónica</p>
+      <ul class="lista-equipo">
+        <li><strong>Víctor A. Mosquera Guerrero</strong><span>vamosquera@estudiante.uniajc.edu.co</span></li>
+        <li><strong>Jhon Blandón Renteria</strong><span>cojedinsonblandon@estudiante.uniajc.edu.co</span></li>
+        <li><strong>Emanuel Aragón Villegas</strong><span>earagonv@estudiante.uniajc.edu.co</span></li>
+        <li><strong>Emerson Lasso Roldan</strong><span>elassor@estudiante.uniajc.edu.co</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2 class="seccion-titulo">2. Propuesta Técnica: SENS-IoT — Maceta Automatizada</h2>
+    <div class="box-info">
+      <h3>SENS-IoT: Sistema de Monitoreo y Control Automatizado en Maceta de Arcilla</h3>
+      <p>
+        Implementación de un sistema ciberfísico IoT embebido en una maceta de arcilla cocida, material seleccionado por sus propiedades de transpirabilidad térmica e intercambio hídrico pasivo. La arquitectura integra dos nodos independientes con microcontroladores ESP32 que operan de forma coordinada para supervisar el microclima ambiental y el estado del sustrato, gobernando la climatización forzada, la compensación lumínica y el aporte de agua sin riesgo de encharcamiento ni choques térmicos.
+      </p>
+
+      <h4>A. Arquitectura Distribuida en Dos Nodos ESP32</h4>
+      <div class="grid-nodos">
+        <div class="subcard">
+          <h5>📍 Nodo 01: Ambiente (ESP32 Microclima)</h5>
+          <p>Supervisión de variables atmosféricas circundantes y calidad de aire:</p>
+          <ul>
+            <li><strong>Temperatura y Humedad:</strong> Sensor DHT22 para monitorear el entorno foliar superior.</li>
+            <li><strong>Calidad del Aire:</strong> Sensor MQ-135 para detección de CO₂ y compuestos volátiles.</li>
+            <li><strong>Intensidad Lumínica:</strong> Sensor digital BH1750 (bus I2C) en lux.</li>
+          </ul>
+        </div>
+        <div class="subcard">
+          <h5>🌱 Nodo 02: Sustrato (ESP32 Riego)</h5>
+          <p>Supervisión edafológica en el medio radicular de arcilla:</p>
+          <ul>
+            <li><strong>Humedad de Sustrato:</strong> Sensor de humedad vinculado al ID 216.</li>
+            <li><strong>Temperatura de Referencia:</strong> Sensor DHT22 adyacente a la superficie de la arcilla.</li>
+            <li><strong>Telemetría de Consumo:</strong> Supervisión de tiempo activo de bombeo para prevenir saturación.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4>B. Subsistema de Actuadores para Control Bioclimático</h4>
+      <div class="grid-tres">
+        <div class="subcard">
+          <h5>💨 1. Ventilador de Renovación DC</h5>
+          <p>Renovación del aire perimetral y disipación de sobretemperatura acumulada bajo el follaje.</p>
+        </div>
+        <div class="subcard">
+          <h5>💡 2. Lámpara de Espectro Completo</h5>
+          <p>Iluminación de cultivo para estimular la fotosíntesis, complementar días nublados y extender fotoperiodos.</p>
+        </div>
+        <div class="subcard">
+          <h5>💧 3. Sistema de Riego Automático</h5>
+          <p>Minibomba acoplada a manguera de silicona dirigida a la base del tallo para humectación homogénea.</p>
+        </div>
+      </div>
+
+      <h4>C. Modos de Control y Automatización</h4>
+      <div class="grid-tres">
+        <div class="subcard">
+          <h5>1. Modo Manual (Dashboard)</h5>
+          <p>Control directo [ON/OFF] para ventilador, lámpara y bomba desde la interfaz web o el teléfono.</p>
+        </div>
+        <div class="subcard">
+          <h5>2. Modo Automático (Umbrales / Histéresis)</h5>
+          <p>Activación y apagado según las reglas configuradas en temperatura, luz o humedad de suelo.</p>
+        </div>
+        <div class="subcard">
+          <h5>3. Modo Fotoperiodo / Horario</h5>
+          <p>Programación de ciclos lumínicos para cumplir requerimientos fisiológicos del cultivo.</p>
+        </div>
+      </div>
+
+      <div class="alerta-resiliencia">
+        <strong>🧠 Resiliencia Fuera de Línea (Offline Failsafe):</strong> Si se interrumpe el acceso a Internet o el enlace con el servidor central, los nodos ESP32 preservan la ejecución de las rutinas locales y sincronizan los registros al restablecerse la red.
+      </div>
+
+      <h4>D. Articulación con los Resultados de Aprendizaje del Curso</h4>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fase / Sesiones</th>
+              <th>Módulo Tecnológico</th>
+              <th>Aplicación Concreta en el Proyecto 1 (SENS-IoT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sesiones 5 y 6</strong></td>
+              <td>Servidor Web Apache &amp; MySQL</td>
+              <td>Despliegue del backend central y tablas relacionales para lecturas ambientales y estados de actuadores.</td>
+            </tr>
+            <tr>
+              <td><strong>Sesiones 8 y 10</strong></td>
+              <td>Lenguaje PHP &amp; Conectores</td>
+              <td>Endpoints en PHP que reciben peticiones desde los ESP32, validan parámetros y actualizan registros.</td>
+            </tr>
+            <tr>
+              <td><strong>Sesiones 7 y 11</strong></td>
+              <td>Frontend Dinámico en JS</td>
+              <td>Panel web interactivo con actualización asíncrona (Fetch) para visualizar variables sin recargar página.</td>
+            </tr>
+            <tr>
+              <td><strong>Sesiones 12 y 13</strong></td>
+              <td>ESP32 como Cliente Web</td>
+              <td>Firmware en C/C++ que lee instrumentación y consulta/ejecuta órdenes de activación.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>E. Presupuesto Estimado de Hardware</h4>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Componente / Elemento</th>
+              <th>Cantidad</th>
+              <th>Rango Estimado (COP)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Módulos ESP32 DevKit (Nodo Ambiente + Nodo Sustrato)</td><td>2</td><td>$50.000 - $80.000</td></tr>
+            <tr><td>Sensores de Temperatura y Humedad DHT22</td><td>2</td><td>$30.000 - $50.000</td></tr>
+            <tr><td>Sensor de Calidad de Aire MQ-135</td><td>1</td><td>$10.000 - $20.000</td></tr>
+            <tr><td>Sensor de Luz Digital BH1750 (I2C)</td><td>1</td><td>$12.000 - $20.000</td></tr>
+            <tr><td>Sensor de Humedad de Suelo</td><td>1</td><td>$10.000 - $18.000</td></tr>
+            <tr><td>Módulo de Relés</td><td>1</td><td>$15.000 - $28.000</td></tr>
+            <tr><td>Lámpara de Cultivo + Ventilador + Bomba</td><td>3</td><td>$65.000 - $110.000</td></tr>
+            <tr><td>Maceta de arcilla cocida, depósito y manguera de silicona</td><td>1</td><td>$20.000 - $35.000</td></tr>
+            <tr><td>Protoboards, cableado Dupont y fuentes de alimentación</td><td>Kit</td><td>$30.000 - $50.000</td></tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Costo Estimado Global del Prototipo</td>
+              <td>$242.000 - $411.000 COP</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer id="pie-estado">&copy; 2026 Institución Universitaria Antonio José Camacho &bull; Santiago de Cali, Colombia</footer>
 
   <script>
     const BASE_LEER = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php";
@@ -258,34 +542,44 @@
       return v || "SIN VALOR";
     }
 
-    function aplicarModoVisual(act, nuevoModo) {
+    async function aplicarModoActuador(act, nuevoModo) {
       act.modo = nuevoModo;
       act.ultimoAuto = null;
       const badge = document.getElementById(`badge-${act.id}`);
       badge.textContent = act.modo === "AUTO" ? "AUTOMÁTICO" : "MANUAL";
       badge.classList.toggle("auto", act.modo === "AUTO");
+
+      if (nuevoModo === "MANUAL") {
+        await enviarComando(act.id, act.pass, 0, "Paso a Manual");
+        document.getElementById(`cmd-${act.id}`).textContent = "Modo MANUAL • Apagado (0), esperando orden...";
+      } else {
+        evaluarAutomatico(act);
+      }
     }
 
-    function alternarModo(idActuador) {
+    async function alternarModo(idActuador) {
       const act = ACTUADORES.find(a => a.id === idActuador);
       if (!act) return;
-      aplicarModoVisual(act, act.modo === "MANUAL" ? "AUTO" : "MANUAL");
-      if (act.modo === "AUTO") evaluarAutomatico(act);
+      const siguienteModo = act.modo === "MANUAL" ? "AUTO" : "MANUAL";
+      await aplicarModoActuador(act, siguienteModo);
     }
 
-    function establecerModoTodos(nuevoModo) {
-      ACTUADORES.forEach(act => {
-        aplicarModoVisual(act, nuevoModo);
-        if (nuevoModo === "AUTO") evaluarAutomatico(act);
-      });
+    async function establecerModoTodos(nuevoModo) {
+      await Promise.all(ACTUADORES.map(act => aplicarModoActuador(act, nuevoModo)));
       document.getElementById("estado-global").textContent =
-        `Modo global cambiado a ${nuevoModo} (${new Date().toLocaleTimeString()}).`;
+        nuevoModo === "MANUAL"
+          ? `Todos en MANUAL y apagados (0), esperando orden (${new Date().toLocaleTimeString()}).`
+          : `Modo global cambiado a AUTOMÁTICO (${new Date().toLocaleTimeString()}).`;
     }
 
     async function apagadoGeneral() {
       document.getElementById("estado-global").textContent = "Ejecutando Apagado General...";
       await Promise.all(ACTUADORES.map(act => {
-        aplicarModoVisual(act, "MANUAL");
+        act.modo = "MANUAL";
+        act.ultimoAuto = null;
+        const badge = document.getElementById(`badge-${act.id}`);
+        badge.textContent = "MANUAL";
+        badge.classList.remove("auto");
         return enviarComando(act.id, act.pass, 0, "Apagado General");
       }));
       document.getElementById("estado-global").textContent =
@@ -393,7 +687,8 @@
         ]);
         const hora = new Date().toLocaleTimeString();
         document.getElementById("estado-global").textContent = `Canal HTTP activo • Última lectura: ${hora}`;
-        document.getElementById("pie-estado").textContent = `Maceta_IoT • Canal HTTP REST (Cygnus UNIAJC) • Actualizado: ${hora}`;
+        document.getElementById("pie-estado").textContent =
+          `© 2026 Institución Universitaria Antonio José Camacho • Actualizado: ${hora}`;
       } finally {
         actualizando = false;
       }
