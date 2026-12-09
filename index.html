@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Maceta_IoT | Sistema de Monitoreo y Control de Invernadero</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -61,7 +62,6 @@
       padding-bottom: 4px;
     }
 
-    /* 5 sensores en una misma fila en escritorio */
     .grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -109,7 +109,27 @@
     }
     .barra-global-texto { font-size: 0.84rem; color: #e2e8f0; }
     .barra-global-texto span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
-    .barra-global-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+    .barra-global-botones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .selector-proto {
+      display: inline-flex;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .btn-proto {
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+    .btn-proto.activo {
+      background: var(--accent);
+      color: #061322;
+    }
 
     .modo-bar {
       display: flex;
@@ -175,7 +195,6 @@
 
     .estado-cmd { margin-top: 6px; font-size: 0.74rem; color: var(--muted); min-height: 15px; }
 
-    /* Sección inferior: descripción del proyecto y equipo */
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .box-info {
       background: var(--card);
@@ -220,12 +239,11 @@
 <body>
 
   <header class="banner-titulo">
-    <div class="etiqueta-contexto">Telemetría y Control en Tiempo Real</div>
+    <div class="etiqueta-contexto" id="etiqueta-proto">Modo Dual: HTTP + MQTT</div>
     <h1><span>Maceta_IoT</span> &bull; Monitoreo y Control de Invernadero</h1>
     <p>Plataforma Cygnus UNIAJC &bull; Nodo 1 (Ambiente) y Nodo 2 (Sustrato)</p>
   </header>
 
-  <!-- 1. LOS 5 SENSORES EN UNA MISMA FILA -->
   <section class="seccion">
     <h2 class="seccion-titulo">Sensores en Tiempo Real</h2>
     <div class="grid">
@@ -261,16 +279,20 @@
     </div>
   </section>
 
-  <!-- 2. ACTUADORES EN UNA FILA -->
   <section class="seccion">
     <h2 class="seccion-titulo">Control de Actuadores (Manual, Automático y Apagado General &bull; Relés LOW Activo)</h2>
 
     <div class="barra-global">
       <div class="barra-global-texto">
-        <strong>Acciones Globales del Sistema</strong>
-        <span id="estado-global">Apagado General envía v=0 a IN1, IN2 e IN3 y los deja en modo MANUAL.</span>
+        <strong>Protocolo y Acciones Globales</strong>
+        <span id="estado-global">Protocolo activo: DUAL (HTTP + MQTT). Apagado General envía 0 a IN1, IN2 e IN3.</span>
       </div>
       <div class="barra-global-botones">
+        <div class="selector-proto" role="group" aria-label="Selector de protocolo">
+          <button id="proto-DUAL" class="btn-proto activo" onclick="cambiarProtocolo('DUAL')">DUAL</button>
+          <button id="proto-HTTP" class="btn-proto" onclick="cambiarProtocolo('HTTP')">SOLO HTTP</button>
+          <button id="proto-MQTT" class="btn-proto" onclick="cambiarProtocolo('MQTT')">SOLO MQTT</button>
+        </div>
         <button class="btn-off" onclick="apagadoGeneral()">APAGADO GENERAL (0)</button>
         <button class="btn-modo" onclick="establecerModoTodos('AUTO')">TODOS AUTOMÁTICO</button>
         <button class="btn-manual" onclick="establecerModoTodos('MANUAL')">TODOS MANUAL</button>
@@ -349,7 +371,6 @@
     </div>
   </section>
 
-  <!-- 3. DESCRIPCIÓN DEL PROYECTO Y EQUIPO ABAJO -->
   <section class="seccion">
     <h2 class="seccion-titulo">Información del Proyecto y Equipo</h2>
     <div class="info-grid">
@@ -360,7 +381,7 @@
           basado en dos nodos con microcontroladores ESP32 conectados a la plataforma Cygnus. Supervisa
           temperatura, humedad relativa, calidad del aire, iluminancia y humedad del suelo, y permite
           controlar la lámpara de cultivo, el ventilador extractor y la bomba de riego en modo manual,
-          automático por sensores o apagado general.
+          automático por sensores o apagado general, alternando entre Dual (HTTP+MQTT), Solo HTTP o Solo MQTT.
         </p>
       </div>
 
@@ -388,32 +409,140 @@
     </div>
   </section>
 
-  <footer id="pie-estado">Maceta_IoT &bull; Sincronización rápida en tiempo real (1.5 s)...</footer>
+  <footer id="pie-estado">Maceta_IoT &bull; Iniciando...</footer>
 
   <script>
     const BASE_LEER = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php";
     const BASE_ESCRIBIR = "https://cygnus.uniajc.edu.co/appis/edispositivo.php";
 
+    const BROKER_WSS = "wss://broker.emqx.io:8084/mqtt";
+    const TOPICO_BASE = "maceta_iot";
+
     const INTERVALO_POLLING_MS = 1500;
     const TIMEOUT_RED_MS = 3500;
 
     const SENSORES = [
-      { id: "243", pass: "mc_temp123", el: "s-243", sufijo: " °C" },
-      { id: "244", pass: "mc_humr123", el: "s-244", sufijo: " %" },
-      { id: "255", pass: "mc_aire123", el: "s-255", sufijo: " ppm" },
-      { id: "256", pass: "mc_luz123",  el: "s-256", sufijo: " lux" },
-      { id: "216", pass: "humedad123", el: "s-216", sufijo: " %" }
+      { id: "243", pass: "mc_temp123", el: "s-243", sufijo: " °C", topic: `${TOPICO_BASE}/sensores/243` },
+      { id: "244", pass: "mc_humr123", el: "s-244", sufijo: " %",  topic: `${TOPICO_BASE}/sensores/244` },
+      { id: "255", pass: "mc_aire123", el: "s-255", sufijo: " ppm",topic: `${TOPICO_BASE}/sensores/255` },
+      { id: "256", pass: "mc_luz123",  el: "s-256", sufijo: " lux",topic: `${TOPICO_BASE}/sensores/256` },
+      { id: "216", pass: "humedad123", el: "s-216", sufijo: " %",  topic: `${TOPICO_BASE}/sensores/216` }
     ];
 
     const ACTUADORES = [
-      { id: "259", pass: "mc_lamp123",  el: "a-259", modo: "MANUAL", ultimoAuto: null },
-      { id: "257", pass: "mc_vent123",  el: "a-257", modo: "MANUAL", ultimoAuto: null },
-      { id: "258", pass: "mc_riego123", el: "a-258", modo: "MANUAL", ultimoAuto: null }
+      { id: "259", pass: "mc_lamp123",  el: "a-259", modo: "MANUAL", ultimoAuto: null, topicEstado: `${TOPICO_BASE}/actuadores/259/estado`, topicCmd: `${TOPICO_BASE}/actuadores/259/cmd` },
+      { id: "257", pass: "mc_vent123",  el: "a-257", modo: "MANUAL", ultimoAuto: null, topicEstado: `${TOPICO_BASE}/actuadores/257/estado`, topicCmd: `${TOPICO_BASE}/actuadores/257/cmd` },
+      { id: "258", pass: "mc_riego123", el: "a-258", modo: "MANUAL", ultimoAuto: null, topicEstado: `${TOPICO_BASE}/actuadores/258/estado`, topicCmd: `${TOPICO_BASE}/actuadores/258/cmd` }
     ];
 
+    let protocoloActual = "DUAL"; // "DUAL" | "HTTP" | "MQTT"
     const lecturasActuales = {};
     const estadosPrevios = {};
     let actualizando = false;
+    let estadoMQTT = "MQTT: inactivo";
+    let mqttClient = null;
+
+    function usaHTTP() {
+      return protocoloActual === "DUAL" || protocoloActual === "HTTP";
+    }
+
+    function usaMQTT() {
+      return protocoloActual === "DUAL" || protocoloActual === "MQTT";
+    }
+
+    function conectarMQTT() {
+      if (mqttClient) return;
+      estadoMQTT = "MQTT: conectando...";
+      actualizarPie();
+
+      mqttClient = mqtt.connect(BROKER_WSS, {
+        clientId: "maceta_iot_" + Math.random().toString(16).slice(2, 8),
+        clean: true,
+        reconnectPeriod: 3000
+      });
+
+      mqttClient.on("connect", () => {
+        estadoMQTT = "MQTT: conectado";
+        SENSORES.forEach(s => mqttClient.subscribe(s.topic));
+        ACTUADORES.forEach(a => mqttClient.subscribe(a.topicEstado));
+        actualizarPie();
+      });
+
+      mqttClient.on("message", (topic, payload) => {
+        if (!usaMQTT()) return;
+        const val = payload.toString().trim();
+        if (!val) return;
+
+        const sensor = SENSORES.find(s => s.topic === topic);
+        if (sensor && !isNaN(val)) {
+          lecturasActuales[sensor.id] = val;
+          const el = document.getElementById(sensor.el);
+          const texto = `${val}${sensor.sufijo}`;
+          el.textContent = texto;
+          animarCambio(el, `s-${sensor.id}`, texto);
+          return;
+        }
+
+        const act = ACTUADORES.find(a => a.topicEstado === topic);
+        if (act) {
+          const el = document.getElementById(act.el);
+          const texto = formatearEstadoActuador(val);
+          el.textContent = texto;
+          el.classList.toggle("alerta", texto.startsWith("ENCENDIDO"));
+          animarCambio(el, `a-${act.id}`, texto);
+          evaluarAutomatico(act);
+        }
+      });
+
+      mqttClient.on("error", () => {
+        estadoMQTT = "MQTT: error de enlace";
+        actualizarPie();
+      });
+
+      mqttClient.on("close", () => {
+        if (!usaMQTT()) estadoMQTT = "MQTT: pausado";
+        actualizarPie();
+      });
+    }
+
+    function desconectarMQTT() {
+      if (mqttClient) {
+        mqttClient.end(true);
+        mqttClient = null;
+      }
+      estadoMQTT = "MQTT: pausado";
+      actualizarPie();
+    }
+
+    function cambiarProtocolo(nuevoProto) {
+      protocoloActual = nuevoProto;
+      ["DUAL", "HTTP", "MQTT"].forEach(p => {
+        document.getElementById(`proto-${p}`).classList.toggle("activo", p === nuevoProto);
+      });
+
+      const etiq = document.getElementById("etiqueta-proto");
+      if (nuevoProto === "DUAL") {
+        etiq.textContent = "Modo Dual: HTTP + MQTT";
+        conectarMQTT();
+        actualizarTodo();
+      } else if (nuevoProto === "HTTP") {
+        etiq.textContent = "Modo Solo HTTP (Polling Cygnus)";
+        desconectarMQTT();
+        actualizarTodo();
+      } else if (nuevoProto === "MQTT") {
+        etiq.textContent = "Modo Solo MQTT (Eventos WSS)";
+        conectarMQTT();
+      }
+
+      document.getElementById("estado-global").textContent =
+        `Protocolo cambiado a ${nuevoProto} (${new Date().toLocaleTimeString()}).`;
+      actualizarPie();
+    }
+
+    function actualizarPie() {
+      document.getElementById("pie-estado").textContent =
+        `Maceta_IoT • Protocolo: ${protocoloActual} • ${estadoMQTT} • Hora: ${new Date().toLocaleTimeString()}`;
+    }
 
     function animarCambio(el, clave, nuevoTexto) {
       if (estadosPrevios[clave] !== undefined && estadosPrevios[clave] !== nuevoTexto) {
@@ -456,21 +585,21 @@
         if (nuevoModo === "AUTO") evaluarAutomatico(act);
       }
       document.getElementById("estado-global").textContent =
-        `Todos los actuadores quedaron en modo ${nuevoModo === "AUTO" ? "AUTOMÁTICO" : "MANUAL"} (${new Date().toLocaleTimeString()}).`;
+        `Todos los actuadores en modo ${nuevoModo === "AUTO" ? "AUTOMÁTICO" : "MANUAL"} (${new Date().toLocaleTimeString()}).`;
     }
 
     async function apagadoGeneral() {
       document.getElementById("estado-global").textContent =
-        `Ejecutando Apagado General (v=0 en IN1, IN2 e IN3)...`;
+        `Ejecutando Apagado General (0 en IN1, IN2 e IN3)...`;
       await Promise.all(ACTUADORES.map(act => {
         aplicarModoVisual(act, "MANUAL");
         return enviarComando(act.id, act.pass, 0, "Apagado General");
       }));
       document.getElementById("estado-global").textContent =
-        `Apagado General ejecutado a las ${new Date().toLocaleTimeString()} (actuadores en MANUAL y v=0).`;
+        `Apagado General ejecutado a las ${new Date().toLocaleTimeString()} (actuadores en MANUAL y en 0).`;
     }
 
-    async function leerDispositivo(id, pass) {
+    async function leerDispositivoHTTP(id, pass) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), TIMEOUT_RED_MS);
       const url = `${BASE_LEER}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&_t=${Date.now()}`;
@@ -484,9 +613,9 @@
       }
     }
 
-    async function refrescarActuador(act) {
+    async function refrescarActuadorHTTP(act) {
       try {
-        const val = await leerDispositivo(act.id, act.pass);
+        const val = await leerDispositivoHTTP(act.id, act.pass);
         const el = document.getElementById(act.el);
         const texto = formatearEstadoActuador(val);
         el.textContent = texto;
@@ -502,7 +631,6 @@
       const msgEl = document.getElementById(`cmd-${id}`);
       const act = ACTUADORES.find(a => a.id === id);
 
-      // Reflejo visual inmediato mientras se confirma en el servidor
       if (act) {
         const el = document.getElementById(act.el);
         const textoPrevio = valor === 1 ? "ENCENDIDO (1)" : "APAGADO (0)";
@@ -511,15 +639,23 @@
         animarCambio(el, `a-${id}`, textoPrevio);
       }
 
-      msgEl.textContent = `Enviando v=${valor} (${origen})...`;
-      const url = `${BASE_ESCRIBIR}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&v=${valor}&_t=${Date.now()}`;
+      msgEl.textContent = `Enviando v=${valor} (${origen} • ${protocoloActual})...`;
 
       try {
-        await fetch(url, { mode: "no-cors", cache: "no-store" });
-        msgEl.textContent = `Orden v=${valor} aplicada [${origen}] (${new Date().toLocaleTimeString()})`;
-        if (act) {
-          setTimeout(() => refrescarActuador(act), 350);
+        if (usaMQTT() && mqttClient && mqttClient.connected && act) {
+          mqttClient.publish(act.topicCmd, String(valor));
+          mqttClient.publish(act.topicEstado, String(valor));
         }
+
+        if (usaHTTP()) {
+          const url = `${BASE_ESCRIBIR}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&v=${valor}&_t=${Date.now()}`;
+          await fetch(url, { mode: "no-cors", cache: "no-store" });
+          if (act) {
+            setTimeout(() => refrescarActuadorHTTP(act), 350);
+          }
+        }
+
+        msgEl.textContent = `Orden v=${valor} enviada [${origen} • ${protocoloActual}] (${new Date().toLocaleTimeString()})`;
       } catch (err) {
         msgEl.textContent = `Error al enviar: ${err.message}`;
       }
@@ -575,39 +711,43 @@
     }
 
     async function actualizarTodo() {
-      if (actualizando) return;
+      if (!usaHTTP() || actualizando) return;
       actualizando = true;
 
       try {
-        // Lectura simultánea en paralelo de sensores y actuadores
         const promesasSensores = SENSORES.map(async (s) => {
           try {
-            const val = await leerDispositivo(s.id, s.pass);
+            const val = await leerDispositivoHTTP(s.id, s.pass);
             if (val !== "" && !val.toLowerCase().includes("error")) {
               lecturasActuales[s.id] = val;
               const el = document.getElementById(s.el);
               const texto = `${val}${s.sufijo}`;
               el.textContent = texto;
               animarCambio(el, `s-${s.id}`, texto);
+
+              if (usaMQTT() && mqttClient && mqttClient.connected) {
+                mqttClient.publish(s.topic, val);
+              }
             }
           } catch (err) {
             console.warn(`Sensor ${s.id}:`, err.message);
           }
         });
 
-        const promesasActuadores = ACTUADORES.map((a) => refrescarActuador(a));
+        const promesasActuadores = ACTUADORES.map((a) => refrescarActuadorHTTP(a));
 
         await Promise.all([...promesasSensores, ...promesasActuadores]);
-
-        document.getElementById("pie-estado").textContent =
-          `Maceta_IoT • Última actualización: ${new Date().toLocaleTimeString()} • Cygnus UNIAJC`;
+        actualizarPie();
       } finally {
         actualizando = false;
       }
     }
 
+    conectarMQTT();
     actualizarTodo();
-    setInterval(actualizarTodo, INTERVALO_POLLING_MS);
+    setInterval(() => {
+      if (usaHTTP()) actualizarTodo();
+    }, INTERVALO_POLLING_MS);
   </script>
 </body>
 </html>
