@@ -17,6 +17,7 @@
       --warn: #fb923c;
       --on: #16a34a;
       --off: #dc2626;
+      --estop: #b91c1c;
       --auto-bg: #0284c7;
       --man-bg: #475569;
     }
@@ -164,6 +165,11 @@
     button:active { transform: scale(0.97); }
     .btn-on { background: var(--on); }
     .btn-off { background: var(--off); }
+    .btn-estop {
+      background: var(--estop);
+      border: 1px solid #fca5a5;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
     .btn-modo { background: var(--auto-bg); }
     .btn-manual { background: var(--man-bg); }
     .estado-cmd { margin-top: 6px; font-size: 0.74rem; color: var(--muted); min-height: 15px; }
@@ -254,15 +260,15 @@
   </section>
 
   <section class="seccion">
-    <h2 class="seccion-titulo">Control de Actuadores (Manual, Automático y Apagado General &bull; Relés LOW Activo)</h2>
+    <h2 class="seccion-titulo">Control de Actuadores (Manual, Automático y Paro de Emergencia General &bull; Relés LOW Activo)</h2>
 
     <div class="barra-global">
       <div class="barra-global-texto">
-        <strong>Acciones Globales del Invernadero</strong>
+        <strong>Acciones Globales y Seguridad del Invernadero</strong>
         <span id="estado-global">Sincronizando variables y actuadores vía HTTP...</span>
       </div>
       <div class="barra-global-botones">
-        <button class="btn-off" onclick="apagadoGeneral()">APAGADO GENERAL (0)</button>
+        <button class="btn-estop" onclick="paroEmergenciaGeneral()">🚨 PARO DE EMERGENCIA GENERAL (0)</button>
         <button class="btn-modo" onclick="establecerModoTodos('AUTO')">TODOS AUTOMÁTICO</button>
         <button class="btn-manual" onclick="establecerModoTodos('MANUAL')">TODOS MANUAL</button>
       </div>
@@ -651,18 +657,20 @@
           : `Modo global cambiado a AUTOMÁTICO (${new Date().toLocaleTimeString()}).`;
     }
 
-    async function apagadoGeneral() {
-      document.getElementById("estado-global").textContent = "Ejecutando Apagado General...";
-      await Promise.all(ACTUADORES.map(act => {
+    async function paroEmergenciaGeneral() {
+      const hora = new Date().toLocaleTimeString();
+      document.getElementById("estado-global").textContent = `🚨 PARO DE EMERGENCIA GENERAL activado (${hora})...`;
+      await Promise.all(ACTUADORES.map(async (act) => {
         act.modo = "MANUAL";
         act.ultimoAuto = null;
         const badge = document.getElementById(`badge-${act.id}`);
         badge.textContent = "MANUAL";
         badge.classList.remove("auto");
-        return enviarComando(act.id, act.pass, 0, "Apagado General");
+        await enviarComando(act.id, act.pass, 0, "Paro de Emergencia General");
+        document.getElementById(`cmd-${act.id}`).textContent = `🚨 Paro de Emergencia (0) • MANUAL (${hora})`;
       }));
       document.getElementById("estado-global").textContent =
-        `Apagado General completado (${new Date().toLocaleTimeString()}).`;
+        `🚨 PARO DE EMERGENCIA GENERAL ejecutado: actuadores en 0 y modo MANUAL (${hora}).`;
     }
 
     async function leerDispositivoHTTP(id, pass) {
@@ -782,3 +790,6 @@
   </script>
 </body>
 </html>
+```[cite: 6, 7, 8, 9, 10, 11]
+
+Súbelo con calma a tu repositorio y dale con toda a esa presentación, Víctor. ¡Mucho éxito!
