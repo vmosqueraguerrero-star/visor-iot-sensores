@@ -3,237 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maceta_IoT | Sistema de Monitoreo y Control de Invernadero</title>
+  <title>Maceta_IoT | Monitoreo y Control de Invernadero</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-soft: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --ok: #4ade80;
-      --warn: #fb923c;
-      --on: #16a34a;
-      --off: #dc2626;
-      --auto-bg: #0284c7;
-      --man-bg: #475569;
+      --bg: #0f172a; --card: #1e293b; --card-soft: #162032;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --ok: #4ade80; --warn: #fb923c;
+      --on: #16a34a; --off: #dc2626; --auto-bg: #0284c7; --man-bg: #475569;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px 18px 24px; }
 
     .banner-titulo {
-      max-width: 1280px;
-      margin: 0 auto 14px;
+      max-width: 1280px; margin: 0 auto 14px;
       background: linear-gradient(135deg, #16243b, #1e293b);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px 18px;
-      text-align: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      border: 1px solid var(--border); border-left: 5px solid var(--accent);
+      border-radius: 12px; padding: 12px 18px; text-align: center;
     }
     .etiqueta-contexto {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 4px;
-      text-transform: uppercase;
+      display: inline-block; background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 9px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; margin-bottom: 4px; text-transform: uppercase;
     }
-    .banner-titulo h1 { color: var(--text); font-size: 1.45rem; margin-bottom: 2px; }
+    .banner-titulo h1 { font-size: 1.45rem; margin-bottom: 2px; }
     .banner-titulo h1 span { color: var(--accent); }
     .banner-titulo p { color: var(--muted); font-size: 0.82rem; }
 
     .seccion { max-width: 1280px; margin: 0 auto 16px; }
-    .seccion-titulo {
-      font-size: 0.96rem;
-      color: var(--accent);
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 4px;
-    }
+    .seccion-titulo { font-size: 0.96rem; color: var(--accent); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .grid-actuadores {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-actuadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px 14px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 14px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.22);
     }
-
     .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nombre { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
-    .valor {
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--ok);
-      margin: 4px 0;
-      transition: transform 0.2s ease, color 0.25s ease;
-    }
+    .valor { font-size: 1.55rem; font-weight: 700; color: var(--ok); margin: 4px 0; transition: transform 0.2s ease; }
     .valor.alerta { color: var(--warn); }
     .valor.pulso { transform: scale(1.08); }
 
     .barra-global {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 16px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 16px; margin-bottom: 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
-    .barra-global-texto { font-size: 0.84rem; color: #e2e8f0; }
+    .barra-global-texto { font-size: 0.84rem; }
     .barra-global-texto span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
     .barra-global-botones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .selector-proto {
-      display: inline-flex;
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 3px;
-    }
-    .btn-proto {
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-    }
-    .btn-proto.activo {
-      background: var(--accent);
-      color: #061322;
-    }
+    .selector-proto { display: inline-flex; background: var(--card-soft); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+    .btn-proto { background: transparent; color: var(--muted); padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; }
+    .btn-proto.activo { background: var(--accent); color: #061322; }
 
-    .modo-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin: 6px 0;
-      font-size: 0.78rem;
-    }
-    .badge-modo {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.7rem;
-      background: var(--man-bg);
-      color: #fff;
-    }
+    .modo-bar { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0; font-size: 0.78rem; }
+    .badge-modo { padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; background: var(--man-bg); color: #fff; }
     .badge-modo.auto { background: var(--auto-bg); }
 
-    .regla-box {
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      margin-top: 6px;
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-align: left;
-    }
-    .regla-inputs {
-      display: flex;
-      gap: 10px;
-      margin-top: 4px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .regla-box { background: var(--card-soft); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin-top: 6px; font-size: 0.75rem; color: var(--muted); text-align: left; }
+    .regla-inputs { display: flex; gap: 10px; margin-top: 4px; align-items: center; flex-wrap: wrap; }
     .regla-inputs label { display: flex; align-items: center; gap: 4px; color: #e2e8f0; }
-    .regla-inputs input {
-      width: 58px;
-      padding: 3px 5px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.76rem;
-    }
+    .regla-inputs input { width: 58px; padding: 3px 5px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.76rem; }
 
     .acciones { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
-    button {
-      border: none;
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-    }
+    button { border: none; border-radius: 7px; padding: 6px 11px; font-size: 0.78rem; font-weight: 700; color: #fff; cursor: pointer; }
     .btn-on { background: var(--on); }
     .btn-off { background: var(--off); }
     .btn-modo { background: var(--auto-bg); }
     .btn-manual { background: var(--man-bg); }
-    button:hover { opacity: 0.9; }
-
     .estado-cmd { margin-top: 6px; font-size: 0.74rem; color: var(--muted); min-height: 15px; }
 
     .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .box-info {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
-    }
+    .box-info { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
     .box-info h3 { color: var(--accent); font-size: 0.98rem; margin-bottom: 8px; }
     .box-info p { font-size: 0.88rem; color: #e2e8f0; line-height: 1.5; }
-
     .lista-equipo { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    .lista-equipo li {
-      background: var(--card-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .lista-equipo strong { font-size: 0.85rem; color: var(--text); }
+    .lista-equipo li { background: var(--card-soft); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .lista-equipo strong { font-size: 0.85rem; }
     .lista-equipo span { font-size: 0.75rem; color: var(--muted); word-break: break-all; }
 
-    footer {
-      max-width: 1280px;
-      margin: 10px auto 0;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    footer { max-width: 1280px; margin: 10px auto 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
-    @media (max-width: 980px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-actuadores { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 520px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-actuadores { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -247,35 +102,11 @@
   <section class="seccion">
     <h2 class="seccion-titulo">Sensores en Tiempo Real</h2>
     <div class="grid">
-      <div class="card">
-        <div class="meta">Nodo 1 &bull; ID 243</div>
-        <div class="nombre">Temperatura</div>
-        <div id="s-243" class="valor">-- °C</div>
-      </div>
-
-      <div class="card">
-        <div class="meta">Nodo 1 &bull; ID 244</div>
-        <div class="nombre">Humedad Relativa</div>
-        <div id="s-244" class="valor">-- %</div>
-      </div>
-
-      <div class="card">
-        <div class="meta">Nodo 1 &bull; ID 255</div>
-        <div class="nombre">Calidad del Aire</div>
-        <div id="s-255" class="valor">-- ppm</div>
-      </div>
-
-      <div class="card">
-        <div class="meta">Nodo 1 &bull; ID 256</div>
-        <div class="nombre">Iluminancia</div>
-        <div id="s-256" class="valor">-- lux</div>
-      </div>
-
-      <div class="card">
-        <div class="meta">Nodo 2 &bull; ID 216</div>
-        <div class="nombre">Humedad Suelo</div>
-        <div id="s-216" class="valor">-- %</div>
-      </div>
+      <div class="card"><div class="meta">Nodo 1 &bull; ID 243</div><div class="nombre">Temperatura</div><div id="s-243" class="valor">-- °C</div></div>
+      <div class="card"><div class="meta">Nodo 1 &bull; ID 244</div><div class="nombre">Humedad Relativa</div><div id="s-244" class="valor">-- %</div></div>
+      <div class="card"><div class="meta">Nodo 1 &bull; ID 255</div><div class="nombre">Calidad del Aire</div><div id="s-255" class="valor">-- ppm</div></div>
+      <div class="card"><div class="meta">Nodo 1 &bull; ID 256</div><div class="nombre">Iluminancia</div><div id="s-256" class="valor">-- lux</div></div>
+      <div class="card"><div class="meta">Nodo 2 &bull; ID 216</div><div class="nombre">Humedad Suelo</div><div id="s-216" class="valor">-- %</div></div>
     </div>
   </section>
 
@@ -285,10 +116,10 @@
     <div class="barra-global">
       <div class="barra-global-texto">
         <strong>Protocolo y Acciones Globales</strong>
-        <span id="estado-global">Protocolo activo: DUAL (HTTP + MQTT). Apagado General envía 0 a IN1, IN2 e IN3.</span>
+        <span id="estado-global">Protocolo activo: DUAL (HTTP + MQTT).</span>
       </div>
       <div class="barra-global-botones">
-        <div class="selector-proto" role="group" aria-label="Selector de protocolo">
+        <div class="selector-proto">
           <button id="proto-DUAL" class="btn-proto activo" onclick="cambiarProtocolo('DUAL')">DUAL</button>
           <button id="proto-HTTP" class="btn-proto" onclick="cambiarProtocolo('HTTP')">SOLO HTTP</button>
           <button id="proto-MQTT" class="btn-proto" onclick="cambiarProtocolo('MQTT')">SOLO MQTT</button>
@@ -304,11 +135,7 @@
         <div class="meta">IN1 &bull; MC_lampara_cultivo1 (ID 259)</div>
         <div class="nombre">Lámpara Cultivo 9W</div>
         <div id="a-259" class="valor">--</div>
-        <div class="modo-bar">
-          <span>Modo:</span>
-          <span id="badge-259" class="badge-modo">MANUAL</span>
-          <button class="btn-modo" onclick="alternarModo('259')">Cambiar Modo</button>
-        </div>
+        <div class="modo-bar"><span>Modo:</span><span id="badge-259" class="badge-modo">MANUAL</span><button class="btn-modo" onclick="alternarModo('259')">Cambiar Modo</button></div>
         <div class="regla-box">
           <div>Auto Luz (lux): Encender si &lt; ON, Apagar si &gt; OFF</div>
           <div class="regla-inputs">
@@ -327,11 +154,7 @@
         <div class="meta">IN2 &bull; MC_ventilador (ID 257)</div>
         <div class="nombre">Ventilador Extractor 24V</div>
         <div id="a-257" class="valor">--</div>
-        <div class="modo-bar">
-          <span>Modo:</span>
-          <span id="badge-257" class="badge-modo">MANUAL</span>
-          <button class="btn-modo" onclick="alternarModo('257')">Cambiar Modo</button>
-        </div>
+        <div class="modo-bar"><span>Modo:</span><span id="badge-257" class="badge-modo">MANUAL</span><button class="btn-modo" onclick="alternarModo('257')">Cambiar Modo</button></div>
         <div class="regla-box">
           <div>Auto Temp (°C): Encender si &gt; ON, Apagar si &lt; OFF</div>
           <div class="regla-inputs">
@@ -350,11 +173,7 @@
         <div class="meta">IN3 &bull; MC_bomba_riego (ID 258)</div>
         <div class="nombre">Bomba de Riego 3.7V</div>
         <div id="a-258" class="valor">--</div>
-        <div class="modo-bar">
-          <span>Modo:</span>
-          <span id="badge-258" class="badge-modo">MANUAL</span>
-          <button class="btn-modo" onclick="alternarModo('258')">Cambiar Modo</button>
-        </div>
+        <div class="modo-bar"><span>Modo:</span><span id="badge-258" class="badge-modo">MANUAL</span><button class="btn-modo" onclick="alternarModo('258')">Cambiar Modo</button></div>
         <div class="regla-box">
           <div>Auto Suelo (%): Encender si &lt; ON, Apagar si &gt; OFF</div>
           <div class="regla-inputs">
@@ -377,33 +196,16 @@
       <div class="box-info">
         <h3>Descripción del Proyecto</h3>
         <p>
-          <strong>Maceta_IoT</strong> es un sistema de monitoreo y control ambiental para invernadero/maceta
-          basado en dos nodos con microcontroladores ESP32 conectados a la plataforma Cygnus. Supervisa
-          temperatura, humedad relativa, calidad del aire, iluminancia y humedad del suelo, y permite
-          controlar la lámpara de cultivo, el ventilador extractor y la bomba de riego en modo manual,
-          automático por sensores o apagado general, alternando entre Dual (HTTP+MQTT), Solo HTTP o Solo MQTT.
+          <strong>Maceta_IoT</strong> es un sistema de monitoreo y control para invernadero/maceta con dos nodos ESP32 conectados a Cygnus, alternando entre Dual (HTTP+MQTT), Solo HTTP y Solo MQTT.
         </p>
       </div>
-
       <div class="box-info">
         <h3>Equipo de Trabajo</h3>
         <ul class="lista-equipo">
-          <li>
-            <strong>Emanuel Aragón Villegas</strong>
-            <span>earagonv@estudiante.uniajc.edu.co</span>
-          </li>
-          <li>
-            <strong>Jhon Blandón Renteria</strong>
-            <span>cojedinsonblandon@estudiante.uniajc.edu.co</span>
-          </li>
-          <li>
-            <strong>Emerson Lasso Roldan</strong>
-            <span>elassor@estudiante.uniajc.edu.co</span>
-          </li>
-          <li>
-            <strong>Víctor A. Mosquera Guerrero</strong>
-            <span>vamosquera@estudiante.uniajc.edu.co</span>
-          </li>
+          <li><strong>Emanuel Aragón Villegas</strong><span>earagonv@estudiante.uniajc.edu.co</span></li>
+          <li><strong>Jhon Blandón Renteria</strong><span>cojedinsonblandon@estudiante.uniajc.edu.co</span></li>
+          <li><strong>Emerson Lasso Roldan</strong><span>elassor@estudiante.uniajc.edu.co</span></li>
+          <li><strong>Víctor A. Mosquera Guerrero</strong><span>vamosquera@estudiante.uniajc.edu.co</span></li>
         </ul>
       </div>
     </div>
@@ -414,19 +216,17 @@
   <script>
     const BASE_LEER = "https://cygnus.uniajc.edu.co/appis/ldispositivo.php";
     const BASE_ESCRIBIR = "https://cygnus.uniajc.edu.co/appis/edispositivo.php";
-
     const BROKER_WSS = "wss://broker.emqx.io:8084/mqtt";
     const TOPICO_BASE = "maceta_iot";
-
     const INTERVALO_POLLING_MS = 1500;
     const TIMEOUT_RED_MS = 3500;
 
     const SENSORES = [
-      { id: "243", pass: "mc_temp123", el: "s-243", sufijo: " °C", topic: `${TOPICO_BASE}/sensores/243` },
-      { id: "244", pass: "mc_humr123", el: "s-244", sufijo: " %",  topic: `${TOPICO_BASE}/sensores/244` },
-      { id: "255", pass: "mc_aire123", el: "s-255", sufijo: " ppm",topic: `${TOPICO_BASE}/sensores/255` },
-      { id: "256", pass: "mc_luz123",  el: "s-256", sufijo: " lux",topic: `${TOPICO_BASE}/sensores/256` },
-      { id: "216", pass: "humedad123", el: "s-216", sufijo: " %",  topic: `${TOPICO_BASE}/sensores/216` }
+      { id: "243", pass: "mc_temp123", el: "s-243", sufijo: " °C",  topic: `${TOPICO_BASE}/sensores/243` },
+      { id: "244", pass: "mc_humr123", el: "s-244", sufijo: " %",   topic: `${TOPICO_BASE}/sensores/244` },
+      { id: "255", pass: "mc_aire123", el: "s-255", sufijo: " ppm", topic: `${TOPICO_BASE}/sensores/255` },
+      { id: "256", pass: "mc_luz123",  el: "s-256", sufijo: " lux", topic: `${TOPICO_BASE}/sensores/256` },
+      { id: "216", pass: "humedad123", el: "s-216", sufijo: " %",   topic: `${TOPICO_BASE}/sensores/216` }
     ];
 
     const ACTUADORES = [
@@ -435,20 +235,15 @@
       { id: "258", pass: "mc_riego123", el: "a-258", modo: "MANUAL", ultimoAuto: null, topicEstado: `${TOPICO_BASE}/actuadores/258/estado`, topicCmd: `${TOPICO_BASE}/actuadores/258/cmd` }
     ];
 
-    let protocoloActual = "DUAL"; // "DUAL" | "HTTP" | "MQTT"
+    let protocoloActual = "DUAL";
     const lecturasActuales = {};
     const estadosPrevios = {};
     let actualizando = false;
     let estadoMQTT = "MQTT: inactivo";
     let mqttClient = null;
 
-    function usaHTTP() {
-      return protocoloActual === "DUAL" || protocoloActual === "HTTP";
-    }
-
-    function usaMQTT() {
-      return protocoloActual === "DUAL" || protocoloActual === "MQTT";
-    }
+    const usaHTTP = () => protocoloActual === "DUAL" || protocoloActual === "HTTP";
+    const usaMQTT = () => protocoloActual === "DUAL" || protocoloActual === "MQTT";
 
     function conectarMQTT() {
       if (mqttClient) return;
@@ -494,22 +289,12 @@
         }
       });
 
-      mqttClient.on("error", () => {
-        estadoMQTT = "MQTT: error de enlace";
-        actualizarPie();
-      });
-
-      mqttClient.on("close", () => {
-        if (!usaMQTT()) estadoMQTT = "MQTT: pausado";
-        actualizarPie();
-      });
+      mqttClient.on("error", () => { estadoMQTT = "MQTT: error"; actualizarPie(); });
+      mqttClient.on("close", () => { if (!usaMQTT()) estadoMQTT = "MQTT: pausado"; actualizarPie(); });
     }
 
     function desconectarMQTT() {
-      if (mqttClient) {
-        mqttClient.end(true);
-        mqttClient = null;
-      }
+      if (mqttClient) { mqttClient.end(true); mqttClient = null; }
       estadoMQTT = "MQTT: pausado";
       actualizarPie();
     }
@@ -519,23 +304,11 @@
       ["DUAL", "HTTP", "MQTT"].forEach(p => {
         document.getElementById(`proto-${p}`).classList.toggle("activo", p === nuevoProto);
       });
-
       const etiq = document.getElementById("etiqueta-proto");
-      if (nuevoProto === "DUAL") {
-        etiq.textContent = "Modo Dual: HTTP + MQTT";
-        conectarMQTT();
-        actualizarTodo();
-      } else if (nuevoProto === "HTTP") {
-        etiq.textContent = "Modo Solo HTTP (Polling Cygnus)";
-        desconectarMQTT();
-        actualizarTodo();
-      } else if (nuevoProto === "MQTT") {
-        etiq.textContent = "Modo Solo MQTT (Eventos WSS)";
-        conectarMQTT();
-      }
-
-      document.getElementById("estado-global").textContent =
-        `Protocolo cambiado a ${nuevoProto} (${new Date().toLocaleTimeString()}).`;
+      if (nuevoProto === "DUAL") { etiq.textContent = "Modo Dual: HTTP + MQTT"; conectarMQTT(); actualizarTodo(); }
+      else if (nuevoProto === "HTTP") { etiq.textContent = "Modo Solo HTTP"; desconectarMQTT(); actualizarTodo(); }
+      else { etiq.textContent = "Modo Solo MQTT"; conectarMQTT(); }
+      document.getElementById("estado-global").textContent = `Protocolo: ${nuevoProto} (${new Date().toLocaleTimeString()}).`;
       actualizarPie();
     }
 
@@ -570,40 +343,28 @@
     function alternarModo(idActuador) {
       const act = ACTUADORES.find(a => a.id === idActuador);
       if (!act) return;
-      const siguiente = act.modo === "MANUAL" ? "AUTO" : "MANUAL";
-      aplicarModoVisual(act, siguiente);
-      document.getElementById(`cmd-${idActuador}`).textContent =
-        `Modo cambiado a ${siguiente === "AUTO" ? "AUTOMÁTICO" : "MANUAL"}`;
-      if (siguiente === "AUTO") evaluarAutomatico(act);
+      aplicarModoVisual(act, act.modo === "MANUAL" ? "AUTO" : "MANUAL");
+      if (act.modo === "AUTO") evaluarAutomatico(act);
     }
 
     function establecerModoTodos(nuevoModo) {
-      for (const act of ACTUADORES) {
+      ACTUADORES.forEach(act => {
         aplicarModoVisual(act, nuevoModo);
-        document.getElementById(`cmd-${act.id}`).textContent =
-          `Modo global: ${nuevoModo === "AUTO" ? "AUTOMÁTICO" : "MANUAL"}`;
         if (nuevoModo === "AUTO") evaluarAutomatico(act);
-      }
-      document.getElementById("estado-global").textContent =
-        `Todos los actuadores en modo ${nuevoModo === "AUTO" ? "AUTOMÁTICO" : "MANUAL"} (${new Date().toLocaleTimeString()}).`;
+      });
     }
 
     async function apagadoGeneral() {
-      document.getElementById("estado-global").textContent =
-        `Ejecutando Apagado General (0 en IN1, IN2 e IN3)...`;
       await Promise.all(ACTUADORES.map(act => {
         aplicarModoVisual(act, "MANUAL");
         return enviarComando(act.id, act.pass, 0, "Apagado General");
       }));
-      document.getElementById("estado-global").textContent =
-        `Apagado General ejecutado a las ${new Date().toLocaleTimeString()} (actuadores en MANUAL y en 0).`;
     }
 
     async function leerDispositivoHTTP(id, pass) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), TIMEOUT_RED_MS);
       const url = `${BASE_LEER}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&_t=${Date.now()}`;
-
       try {
         const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -622,15 +383,12 @@
         el.classList.toggle("alerta", texto.startsWith("ENCENDIDO"));
         animarCambio(el, `a-${act.id}`, texto);
         evaluarAutomatico(act);
-      } catch (err) {
-        console.warn(`Actuador ${act.id}:`, err.message);
-      }
+      } catch (e) {}
     }
 
     async function enviarComando(id, pass, valor, origen = "Manual") {
       const msgEl = document.getElementById(`cmd-${id}`);
       const act = ACTUADORES.find(a => a.id === id);
-
       if (act) {
         const el = document.getElementById(act.el);
         const textoPrevio = valor === 1 ? "ENCENDIDO (1)" : "APAGADO (0)";
@@ -638,7 +396,6 @@
         el.classList.toggle("alerta", valor === 1);
         animarCambio(el, `a-${id}`, textoPrevio);
       }
-
       msgEl.textContent = `Enviando v=${valor} (${origen} • ${protocoloActual})...`;
 
       try {
@@ -646,97 +403,65 @@
           mqttClient.publish(act.topicCmd, String(valor));
           mqttClient.publish(act.topicEstado, String(valor));
         }
-
         if (usaHTTP()) {
           const url = `${BASE_ESCRIBIR}?id=${encodeURIComponent(id)}&c=${encodeURIComponent(pass)}&v=${valor}&_t=${Date.now()}`;
           await fetch(url, { mode: "no-cors", cache: "no-store" });
-          if (act) {
-            setTimeout(() => refrescarActuadorHTTP(act), 350);
-          }
+          if (act) setTimeout(() => refrescarActuadorHTTP(act), 350);
         }
-
-        msgEl.textContent = `Orden v=${valor} enviada [${origen} • ${protocoloActual}] (${new Date().toLocaleTimeString()})`;
+        msgEl.textContent = `Orden v=${valor} [${origen} • ${protocoloActual}] (${new Date().toLocaleTimeString()})`;
       } catch (err) {
-        msgEl.textContent = `Error al enviar: ${err.message}`;
+        msgEl.textContent = `Error: ${err.message}`;
       }
     }
 
     function evaluarAutomatico(act) {
       if (act.modo !== "AUTO") return;
-
       if (act.id === "259") {
         const luz = parseFloat(lecturasActuales["256"]);
         const onVal = parseFloat(document.getElementById("luz-on").value);
         const offVal = parseFloat(document.getElementById("luz-off").value);
         if (isNaN(luz) || isNaN(onVal) || isNaN(offVal)) return;
-
-        if (luz < onVal && act.ultimoAuto !== 1) {
-          act.ultimoAuto = 1;
-          enviarComando(act.id, act.pass, 1, "Auto Luz");
-        } else if (luz > offVal && act.ultimoAuto !== 0) {
-          act.ultimoAuto = 0;
-          enviarComando(act.id, act.pass, 0, "Auto Luz");
-        }
+        if (luz < onVal && act.ultimoAuto !== 1) { act.ultimoAuto = 1; enviarComando(act.id, act.pass, 1, "Auto Luz"); }
+        else if (luz > offVal && act.ultimoAuto !== 0) { act.ultimoAuto = 0; enviarComando(act.id, act.pass, 0, "Auto Luz"); }
       }
-
       if (act.id === "257") {
         const temp = parseFloat(lecturasActuales["243"]);
         const onVal = parseFloat(document.getElementById("temp-on").value);
         const offVal = parseFloat(document.getElementById("temp-off").value);
         if (isNaN(temp) || isNaN(onVal) || isNaN(offVal)) return;
-
-        if (temp > onVal && act.ultimoAuto !== 1) {
-          act.ultimoAuto = 1;
-          enviarComando(act.id, act.pass, 1, "Auto Temp");
-        } else if (temp < offVal && act.ultimoAuto !== 0) {
-          act.ultimoAuto = 0;
-          enviarComando(act.id, act.pass, 0, "Auto Temp");
-        }
+        if (temp > onVal && act.ultimoAuto !== 1) { act.ultimoAuto = 1; enviarComando(act.id, act.pass, 1, "Auto Temp"); }
+        else if (temp < offVal && act.ultimoAuto !== 0) { act.ultimoAuto = 0; enviarComando(act.id, act.pass, 0, "Auto Temp"); }
       }
-
       if (act.id === "258") {
         const suelo = parseFloat(lecturasActuales["216"]);
         const onVal = parseFloat(document.getElementById("suelo-on").value);
         const offVal = parseFloat(document.getElementById("suelo-off").value);
         if (isNaN(suelo) || isNaN(onVal) || isNaN(offVal)) return;
-
-        if (suelo < onVal && act.ultimoAuto !== 1) {
-          act.ultimoAuto = 1;
-          enviarComando(act.id, act.pass, 1, "Auto Suelo");
-        } else if (suelo > offVal && act.ultimoAuto !== 0) {
-          act.ultimoAuto = 0;
-          enviarComando(act.id, act.pass, 0, "Auto Suelo");
-        }
+        if (suelo < onVal && act.ultimoAuto !== 1) { act.ultimoAuto = 1; enviarComando(act.id, act.pass, 1, "Auto Suelo"); }
+        else if (suelo > offVal && act.ultimoAuto !== 0) { act.ultimoAuto = 0; enviarComando(act.id, act.pass, 0, "Auto Suelo"); }
       }
     }
 
     async function actualizarTodo() {
       if (!usaHTTP() || actualizando) return;
       actualizando = true;
-
       try {
-        const promesasSensores = SENSORES.map(async (s) => {
-          try {
-            const val = await leerDispositivoHTTP(s.id, s.pass);
-            if (val !== "" && !val.toLowerCase().includes("error")) {
-              lecturasActuales[s.id] = val;
-              const el = document.getElementById(s.el);
-              const texto = `${val}${s.sufijo}`;
-              el.textContent = texto;
-              animarCambio(el, `s-${s.id}`, texto);
-
-              if (usaMQTT() && mqttClient && mqttClient.connected) {
-                mqttClient.publish(s.topic, val);
+        await Promise.all([
+          ...SENSORES.map(async (s) => {
+            try {
+              const val = await leerDispositivoHTTP(s.id, s.pass);
+              if (val !== "" && !val.toLowerCase().includes("error")) {
+                lecturasActuales[s.id] = val;
+                const el = document.getElementById(s.el);
+                const texto = `${val}${s.sufijo}`;
+                el.textContent = texto;
+                animarCambio(el, `s-${s.id}`, texto);
+                if (usaMQTT() && mqttClient && mqttClient.connected) mqttClient.publish(s.topic, val);
               }
-            }
-          } catch (err) {
-            console.warn(`Sensor ${s.id}:`, err.message);
-          }
-        });
-
-        const promesasActuadores = ACTUADORES.map((a) => refrescarActuadorHTTP(a));
-
-        await Promise.all([...promesasSensores, ...promesasActuadores]);
+            } catch (e) {}
+          }),
+          ...ACTUADORES.map(a => refrescarActuadorHTTP(a))
+        ]);
         actualizarPie();
       } finally {
         actualizando = false;
@@ -745,9 +470,7 @@
 
     conectarMQTT();
     actualizarTodo();
-    setInterval(() => {
-      if (usaHTTP()) actualizarTodo();
-    }, INTERVALO_POLLING_MS);
+    setInterval(() => { if (usaHTTP()) actualizarTodo(); }, INTERVALO_POLLING_MS);
   </script>
 </body>
 </html>
