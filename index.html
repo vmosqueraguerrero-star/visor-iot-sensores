@@ -78,6 +78,62 @@
     .valor.alerta { color: var(--warn); }
     .valor.pulso { transform: scale(1.08); }
 
+    /* Indicadores visuales por actuador */
+    .indicador-actuador {
+      width: 58px;
+      height: 58px;
+      margin: 8px auto 6px;
+      border-radius: 50%;
+      background: var(--card-soft);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      transition: all 0.25s ease;
+    }
+
+    /* 1. Lámpara: halo de lux cuando está encendida */
+    .indicador-lampara.encendido {
+      background: rgba(250, 204, 21, 0.22);
+      border-color: #facc15;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85), 0 0 32px rgba(56, 189, 248, 0.35);
+      transform: scale(1.06);
+    }
+
+    /* 2. Ventilador: giro continuo de aspas cuando está encendido */
+    .indicador-ventilador.encendido {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+    .indicador-ventilador.encendido .icono-animado {
+      display: inline-block;
+      animation: girar-ventilador 0.7s linear infinite;
+    }
+
+    /* 3. Bomba: giro distinto (más pausado / pulso hidráulico) cuando está encendida */
+    .indicador-bomba.encendido {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: var(--ok);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
+    }
+    .indicador-bomba.encendido .icono-animado {
+      display: inline-block;
+      animation: girar-bomba 1.35s ease-in-out infinite;
+    }
+
+    @keyframes girar-ventilador {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes girar-bomba {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
     .barra-global {
       background: var(--card);
       border: 1px solid var(--border);
@@ -213,9 +269,13 @@
     </div>
 
     <div class="grid-actuadores">
+      <!-- Lámpara ID 259 -->
       <div class="card">
         <div class="meta">IN1 &bull; MC_lampara_cultivo1 (ID 259)</div>
         <div class="nombre">Lámpara Cultivo 9W</div>
+        <div id="ind-259" class="indicador-actuador indicador-lampara">
+          <span class="icono-animado">💡</span>
+        </div>
         <div id="a-259" class="valor">--</div>
         <div class="modo-bar">
           <span>Modo:</span>
@@ -236,9 +296,13 @@
         <div id="cmd-259" class="estado-cmd">Listo &bull; Esperando orden manual</div>
       </div>
 
+      <!-- Ventilador ID 257 -->
       <div class="card">
         <div class="meta">IN2 &bull; MC_ventilador (ID 257)</div>
         <div class="nombre">Ventilador Extractor 24V</div>
+        <div id="ind-257" class="indicador-actuador indicador-ventilador">
+          <span class="icono-animado">🌀</span>
+        </div>
         <div id="a-257" class="valor">--</div>
         <div class="modo-bar">
           <span>Modo:</span>
@@ -259,9 +323,13 @@
         <div id="cmd-257" class="estado-cmd">Listo &bull; Esperando orden manual</div>
       </div>
 
+      <!-- Bomba ID 258 -->
       <div class="card">
         <div class="meta">IN3 &bull; MC_bomba_riego (ID 258)</div>
         <div class="nombre">Bomba de Riego 3.7V</div>
+        <div id="ind-258" class="indicador-actuador indicador-bomba">
+          <span class="icono-animado">⚙️</span>
+        </div>
         <div id="a-258" class="valor">--</div>
         <div class="modo-bar">
           <span>Modo:</span>
@@ -288,7 +356,7 @@
     <h2 class="seccion-titulo">Guía de Simulación Climática por Zonas Agrícolas de Colombia</h2>
     <div class="box-info">
       <p style="color: var(--muted);">
-        Parámetros de referencia de zonas agrícolas colombianas para simular condiciones y configurar los umbrales <strong>ON / OFF</strong> en modo <strong>AUTOMÁTICO</strong> según el entorno deseado.
+        Parámetros de referencia de zonas agrícolas colombianas para simular condiciones y configurar los umbrales <strong>ON / OFF</strong> de los 3 actuadores en modo <strong>AUTOMÁTICO</strong>.
       </p>
       <div class="tabla-wrap">
         <table>
@@ -300,7 +368,7 @@
               <th>Hum. Rel.</th>
               <th>Luz Sugerida</th>
               <th>Suelo Ideal</th>
-              <th>Sugerencia de Ajuste (AUTO)</th>
+              <th>Sugerencia de Ajuste (Luz / Temp / Suelo)</th>
             </tr>
           </thead>
           <tbody>
@@ -311,7 +379,7 @@
               <td>60–75 %</td>
               <td>300–800 lux</td>
               <td>40–65 %</td>
-              <td>Temp ON &gt; 29 °C / OFF &lt; 26 °C; Suelo ON &lt; 35 % / OFF &gt; 60 %</td>
+              <td>Luz ON &lt; 300 / OFF &gt; 500 lux; Temp ON &gt; 29 °C / OFF &lt; 26 °C; Suelo ON &lt; 35 % / OFF &gt; 60 %</td>
             </tr>
             <tr>
               <td><strong>Cundiboyacá</strong></td>
@@ -320,7 +388,7 @@
               <td>65–80 %</td>
               <td>250–600 lux</td>
               <td>45–65 %</td>
-              <td>Temp ON &gt; 22 °C / OFF &lt; 19 °C; Luz ON &lt; 250 / OFF &gt; 450 lux</td>
+              <td>Luz ON &lt; 250 / OFF &gt; 450 lux; Temp ON &gt; 22 °C / OFF &lt; 19 °C; Suelo ON &lt; 45 % / OFF &gt; 65 %</td>
             </tr>
             <tr>
               <td><strong>Eje Cafetero</strong></td>
@@ -329,7 +397,7 @@
               <td>70–85 %</td>
               <td>200–500 lux</td>
               <td>45–70 %</td>
-              <td>Suelo ON &lt; 45 % / OFF &gt; 70 %; Luz ON &lt; 200 / OFF &gt; 400 lux</td>
+              <td>Luz ON &lt; 200 / OFF &gt; 400 lux; Temp ON &gt; 25 °C / OFF &lt; 22 °C; Suelo ON &lt; 45 % / OFF &gt; 70 %</td>
             </tr>
             <tr>
               <td><strong>Antioquia</strong></td>
@@ -338,7 +406,7 @@
               <td>70–85 %</td>
               <td>300–700 lux</td>
               <td>45–70 %</td>
-              <td>Temp ON &gt; 28 °C / OFF &lt; 25 °C; Suelo ON &lt; 45 % / OFF &gt; 65 %</td>
+              <td>Luz ON &lt; 300 / OFF &gt; 550 lux; Temp ON &gt; 28 °C / OFF &lt; 25 °C; Suelo ON &lt; 45 % / OFF &gt; 65 %</td>
             </tr>
             <tr>
               <td><strong>Costa Caribe</strong></td>
@@ -347,7 +415,7 @@
               <td>65–80 %</td>
               <td>500–1000+ lux</td>
               <td>35–60 %</td>
-              <td>Temp ON &gt; 29 °C / OFF &lt; 26 °C; Suelo ON &lt; 40 % / OFF &gt; 60 %</td>
+              <td>Luz ON &lt; 400 / OFF &gt; 700 lux; Temp ON &gt; 29 °C / OFF &lt; 26 °C; Suelo ON &lt; 40 % / OFF &gt; 60 %</td>
             </tr>
           </tbody>
         </table>
@@ -392,7 +460,7 @@
           <p>Supervisión edafológica en el medio radicular de arcilla:</p>
           <ul>
             <li><strong>Humedad de Sustrato:</strong> Sensor de humedad vinculado al ID 216.</li>
-            <li><strong>Temperatura de Referencia:</strong> Sensor DHT22 adyacente a la superficie de la arcilla.</li>
+            <li><strong>Temperatura de Referencia:</strong> Sensor DHT22 adyacente a la superficie de la arcilla para monitorear diferenciales térmicos.</li>
             <li><strong>Telemetría de Consumo:</strong> Supervisión de tiempo activo de bombeo para prevenir saturación.</li>
           </ul>
         </div>
@@ -518,9 +586,9 @@
     ];
 
     const ACTUADORES = [
-      { id: "259", pass: "mc_lamp123",  el: "a-259", modo: "MANUAL", ultimoAuto: null },
-      { id: "257", pass: "mc_vent123",  el: "a-257", modo: "MANUAL", ultimoAuto: null },
-      { id: "258", pass: "mc_riego123", el: "a-258", modo: "MANUAL", ultimoAuto: null }
+      { id: "259", pass: "mc_lamp123",  el: "a-259", ind: "ind-259", modo: "MANUAL", ultimoAuto: null },
+      { id: "257", pass: "mc_vent123",  el: "a-257", ind: "ind-257", modo: "MANUAL", ultimoAuto: null },
+      { id: "258", pass: "mc_riego123", el: "a-258", ind: "ind-258", modo: "MANUAL", ultimoAuto: null }
     ];
 
     const lecturasActuales = {};
@@ -535,11 +603,22 @@
       estadosPrevios[clave] = nuevoTexto;
     }
 
+    function esEncendido(raw) {
+      const v = (raw || "").trim();
+      return v === "1" || v.toUpperCase() === "ON" || v.toLowerCase() === "e";
+    }
+
     function formatearEstadoActuador(raw) {
-      const v = raw.trim();
-      if (v === "1" || v.toUpperCase() === "ON" || v.toLowerCase() === "e") return "ENCENDIDO (1)";
+      const v = (raw || "").trim();
+      if (esEncendido(v)) return "ENCENDIDO (1)";
       if (v === "0" || v === "0." || v.toUpperCase() === "OFF" || v.toLowerCase() === "a") return "APAGADO (0)";
       return v || "SIN VALOR";
+    }
+
+    function actualizarIndicadorVisual(act, encendido) {
+      const ind = document.getElementById(act.ind);
+      if (!ind) return;
+      ind.classList.toggle("encendido", Boolean(encendido));
     }
 
     async function aplicarModoActuador(act, nuevoModo) {
@@ -603,9 +682,11 @@
       try {
         const val = await leerDispositivoHTTP(act.id, act.pass);
         const el = document.getElementById(act.el);
+        const activo = esEncendido(val);
         const texto = formatearEstadoActuador(val);
         el.textContent = texto;
-        el.classList.toggle("alerta", texto.startsWith("ENCENDIDO"));
+        el.classList.toggle("alerta", activo);
+        actualizarIndicadorVisual(act, activo);
         animarCambio(el, `a-${act.id}`, texto);
         evaluarAutomatico(act);
       } catch (e) {}
@@ -614,12 +695,14 @@
     async function enviarComando(id, pass, valor, origen = "Manual") {
       const msgEl = document.getElementById(`cmd-${id}`);
       const act = ACTUADORES.find(a => a.id === id);
+      const activo = Number(valor) === 1;
 
       if (act) {
         const el = document.getElementById(act.el);
-        const textoPrevio = valor === 1 ? "ENCENDIDO (1)" : "APAGADO (0)";
+        const textoPrevio = activo ? "ENCENDIDO (1)" : "APAGADO (0)";
         el.textContent = textoPrevio;
-        el.classList.toggle("alerta", valor === 1);
+        el.classList.toggle("alerta", activo);
+        actualizarIndicadorVisual(act, activo);
         animarCambio(el, `a-${id}`, textoPrevio);
       }
 
